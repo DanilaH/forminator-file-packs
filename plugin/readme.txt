@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
 Requires Plugins: forminator
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,9 +71,9 @@ Source code, documentation and bug reports: https://github.com/DanilaH/forminato
 5. Review the contents and any warnings. Download the ZIP, or start the large export and download each ready part.
 6. Extract each ZIP and open index.html to view the submissions and attachments.
 
-If replacing an old beta installed under the forminator-file-packs folder, deactivate and delete that beta first. Original Forminator forms, submissions and attachments are not exporter-owned data.
+If replacing an earlier beta, download any ready archives you still need, then deactivate and delete that beta before installing this ZIP. Original Forminator forms, submissions and attachments are not exporter-owned data.
 
-If the plugin reports unavailable private storage, ask your hosting administrator to provide a writable directory outside public web directories. The default is the system temporary directory. A private path can be configured with FFP_PRIVATE_TEMP_DIR in wp-config.php. PHP mbstring is not required.
+If the plugin reports unavailable private storage, ask your hosting administrator to provide a writable directory outside public web directories. The default is the system temporary directory. A private path can be configured with FILEPAFO_PRIVATE_TEMP_DIR in wp-config.php. PHP mbstring is not required.
 
 == Frequently Asked Questions ==
 
@@ -148,6 +148,9 @@ Open an issue at https://github.com/DanilaH/forminator-file-packs/issues with yo
 5. View each submission's details and attachments together in its own folder.
 
 == Changelog ==
+
+= 0.4.2 =
+* Use a unique prefix for WordPress hooks, admin requests and exporter-owned identifiers. The plugin slug and text domain are unchanged.
 
 = 0.4.1 =
 * Use standard WordPress language packs instead of bundled catalogs and manual textdomain loading.

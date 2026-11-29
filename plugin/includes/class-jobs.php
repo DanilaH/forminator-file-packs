@@ -10,7 +10,7 @@ final class Jobs {
  const PART_BYTES = 104857600;
  const PART_TEXT = 1048576;
  const RETENTION = 86400;
- private static function owner_key( $blog = null ) { return '_ffp_export_' . (int) ( $blog ?? get_current_blog_id() ); }
+ private static function owner_key( $blog = null ) { return '_filepafo_export_' . (int) ( $blog ?? get_current_blog_id() ); }
  private static function path( $id ) {
   if ( ! is_string( $id ) || ! preg_match( '/^[a-f0-9]{32}$/D', $id ) ) { throw new \RuntimeException( esc_html__( 'Invalid export task.', 'file-packs-for-forminator' ) ); }
   $path = Package::private_root() . '/export-' . $id;
@@ -50,8 +50,8 @@ final class Jobs {
   return array( $path, $state );
  }
  private static function schedule( $id ) {
-  $next = wp_next_scheduled( 'ffp_export_step', array( $id ) );
-  if ( ! $next || $next > time() + 60 ) { wp_schedule_single_event( time() + 5, 'ffp_export_step', array( $id ) ); }
+  $next = wp_next_scheduled( 'filepafo_export_step', array( $id ) );
+  if ( ! $next || $next > time() + 60 ) { wp_schedule_single_event( time() + 5, 'filepafo_export_step', array( $id ) ); }
  }
  public static function latest() {
   try { self::collect(); } catch ( \RuntimeException $e ) { return null; }
@@ -77,7 +77,7 @@ final class Jobs {
     foreach ( new \DirectoryIterator( $item->getPathname() ) as $file ) { if ( ! $file->isDot() && ( $file->isFile() || $file->isLink() ) ) { unlink( $file->getPathname() ); } }
     rmdir( $item->getPathname() );
    }
-   delete_metadata( 'user', 0, self::owner_key(), '', true ); delete_metadata( 'user', 0, '_ffp_export', '', true ); wp_unschedule_hook( 'ffp_export_step' ); wp_unschedule_hook( 'ffp_export_gc' );
+   delete_metadata( 'user', 0, self::owner_key(), '', true ); wp_unschedule_hook( 'filepafo_export_step' ); wp_unschedule_hook( 'filepafo_export_gc' );
   } finally { fclose( $lock ); }
  }
  public static function create( $form, $mode, $from = '', $to = '' ) {
@@ -102,7 +102,7 @@ final class Jobs {
    $state['form_title'] = wp_html_excerpt( wp_strip_all_tags( (string) ( $model->settings['formName'] ?? $model->name ) ), 180, '…' );
    $state['blog'] = get_current_blog_id(); $state['warned_entries'] = 0;
    self::save( $path, $state ); update_user_meta( $state['owner'], self::owner_key(), $id ); self::schedule( $id );
-   wp_schedule_single_event( $state['expires'], 'ffp_export_step', array( $id ) );
+   wp_schedule_single_event( $state['expires'], 'filepafo_export_step', array( $id ) );
    return self::view( $state );
   } finally { fclose( $lock ); }
  }
@@ -215,7 +215,7 @@ final class Jobs {
     if ( false !== $disk && $disk < $plan['bytes'] * 3 + 33554432 ) { throw new StorageException( esc_html__( 'Not enough temporary disk space for this package.', 'file-packs-for-forminator' ) ); }
     $package = new Package( $plan, $state['partial'], $id );
     try {
-     do_action( 'ffp_export_part_prepared', $id, $number );
+     do_action( 'filepafo_export_part_prepared', $id, $number );
      Adapter::authorize();
      $target = $path . '/archive-' . $number . '.zip';
      if ( is_link( $target ) || ! rename( $package->path(), $target ) || ! chmod( $target, 0600 ) ) { throw new StorageException( esc_html__( 'Could not save the finished archive.', 'file-packs-for-forminator' ) ); }
@@ -232,7 +232,7 @@ final class Jobs {
     } finally { $package->cleanup(); }
    }
    self::save( $path, $state );
-   if ( 'ready' === $state['status'] ) { wp_clear_scheduled_hook( 'ffp_export_step', array( $id ) ); wp_schedule_single_event( $state['expires'], 'ffp_export_step', array( $id ) ); }
+   if ( 'ready' === $state['status'] ) { wp_clear_scheduled_hook( 'filepafo_export_step', array( $id ) ); wp_schedule_single_event( $state['expires'], 'filepafo_export_step', array( $id ) ); }
   } catch ( \Throwable $e ) {
    if ( $state && isset( $path ) ) { $state['status'] = 'error'; $state['error'] = $e instanceof \RuntimeException ? $e->getMessage() : __( 'The export could not be completed. Check the environment and try again.', 'file-packs-for-forminator' ); self::save( $path, $state ); }
   } finally {
@@ -295,6 +295,6 @@ final class Jobs {
   }
   unlink( $path . '/state.json' ); rmdir( $path );
   if ( get_user_meta( $state['owner'], self::owner_key(), true ) === $state['id'] ) { delete_user_meta( $state['owner'], self::owner_key() ); }
-  wp_clear_scheduled_hook( 'ffp_export_step', array( $state['id'] ) );
+  wp_clear_scheduled_hook( 'filepafo_export_step', array( $state['id'] ) );
  }
 }

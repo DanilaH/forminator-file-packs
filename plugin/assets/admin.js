@@ -1,16 +1,16 @@
-/* global FFP */
+/* global FILEPAFO */
 (() => {
 	'use strict';
-	const app = document.getElementById('ffp-app');
-	if (!app || !document.getElementById('ffp-selection')) return;
-	const $ = id => document.getElementById(`ffp-${id}`);
-	const s = FFP.strings;
+	const app = document.getElementById('filepafo-app');
+	if (!app || !document.getElementById('filepafo-selection')) return;
+	const $ = id => document.getElementById(`filepafo-${id}`);
+	const s = FILEPAFO.strings;
 	const selected = new Set();
 	const selectedRows = new Map();
 	let retry = null, activeController = null, ready = false, periods = {}, downloading = false, currentPeriod = 'all';
- const help = app.querySelector('.ffp-help');
- try { if (localStorage.getItem('ffp.helpOpen') === '1') help.open = true; } catch (e) { /* Storage is optional. */ }
- help.addEventListener('toggle', () => { try { localStorage.setItem('ffp.helpOpen', help.open ? '1' : '0'); } catch (e) { /* Storage is optional. */ } });
+ const help = app.querySelector('.filepafo-help');
+ try { if (localStorage.getItem('filepafo.helpOpen') === '1') help.open = true; } catch (e) { /* Storage is optional. */ }
+ help.addEventListener('toggle', () => { try { localStorage.setItem('filepafo.helpOpen', help.open ? '1' : '0'); } catch (e) { /* Storage is optional. */ } });
  window.addEventListener('beforeunload', e => { if (downloading) { e.preventDefault(); e.returnValue = ''; } });
 	let page = 1, pages = 1, rows = [], preview = null, busy = false, filterDirty = false, allPeriod = false, totalRows = 0;
  const jobHeadingLabel = $('job-heading').textContent;
@@ -21,13 +21,13 @@
   const digits = bytes < 1024 ? 0 : bytes < 1048576 ? 1 : 2;
   const unit = bytes < 1024 ? s.bytesUnit : bytes < 1048576 ? s.kibUnit : s.mibUnit;
   let number;
-  try { number = value.toLocaleString((FFP.locale || 'en_US').split('_').slice(0, 2).join('-'), {minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false}); }
+  try { number = value.toLocaleString((FILEPAFO.locale || 'en_US').split('_').slice(0, 2).join('-'), {minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false}); }
   catch (error) { number = value.toFixed(digits); }
   return `${number} ${unit}`;
  }
 	function message(text, error = false) {
   $('status').textContent = text; $('notification').hidden = !text;
-  $('notification').classList.toggle('ffp-error', error); $('status').setAttribute('role', error ? 'alert' : 'status');
+  $('notification').classList.toggle('filepafo-error', error); $('status').setAttribute('role', error ? 'alert' : 'status');
   $('retry').hidden = !error || !retry;
   if (retry) $('retry').textContent = retry.label;
  }
@@ -73,14 +73,14 @@
   const controller = new AbortController(); activeController = controller;
   $('cancel').disabled = false;
   let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, action === 'download' ? FFP.downloadTimeout : FFP.requestTimeout);
-  const data = new URLSearchParams({ action: `ffp_${action}`, nonce: FFP.nonce, ...extra });
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, action === 'download' ? FILEPAFO.downloadTimeout : FILEPAFO.requestTimeout);
+  const data = new URLSearchParams({ action: `filepafo_${action}`, nonce: FILEPAFO.nonce, ...extra });
   try {
-   const response = await fetch(FFP.url, { method: 'POST', credentials: 'same-origin', body: data, signal: controller.signal });
+   const response = await fetch(FILEPAFO.url, { method: 'POST', credentials: 'same-origin', body: data, signal: controller.signal });
    if (action === 'download' && response.ok && response.headers.get('Content-Type')?.includes('application/zip')) {
     const blob = await response.blob();
     const match = response.headers.get('Content-Disposition')?.match(/filename\*=UTF-8''([^;]+)/i);
-    return {blob, name: match ? decodeURIComponent(match[1]) : `form-${$('form').value}-file-pack.zip`, warnings: Number(response.headers.get('X-FFP-Warnings') || 0)};
+    return {blob, name: match ? decodeURIComponent(match[1]) : `form-${$('form').value}-file-pack.zip`, warnings: Number(response.headers.get('X-FILEPAFO-Warnings') || 0)};
    }
    let result;
    try { result = await response.json(); } catch (e) { if (controller.signal.aborted) throw e; throw new Error(s.error); }
@@ -113,7 +113,7 @@
    $('readiness').textContent = ready ? s.ready : s.notReady;
    $('requirements').replaceChildren(...data.readiness.messages.map(text => node('li', text)));
    $('environment').hidden = ready; $('environment-heading').textContent = s.unavailableTitle;
-   $('environment').classList.toggle('ffp-environment-error', !ready);
+   $('environment').classList.toggle('filepafo-environment-error', !ready);
    if (!ready) invalidate();
    const current = $('form').value; const keep = data.forms.some(form => String(form.id) === current);
    if (!keep) { clearSelection(); invalidate(); $('selection').hidden = true; }
@@ -142,7 +142,7 @@
 					if (box.checked) { selected.add(row.id); selectedRows.set(row.id, row); } else { selected.delete(row.id); selectedRows.delete(row.id); }
 					invalidate();
 				});
-				const identity = node('td'); identity.id = `ffp-entry-${row.id}`; box.setAttribute('aria-describedby', identity.id); identity.append(node('strong', row.summary || `#${row.id}`), node('small', `#${row.id} · ${row.display_date || row.date}`, 'ffp-mobile-date'), node('small', `${s.files}: ${row.attachment_count}`, 'ffp-mobile-files'));
+				const identity = node('td'); identity.id = `filepafo-entry-${row.id}`; box.setAttribute('aria-describedby', identity.id); identity.append(node('strong', row.summary || `#${row.id}`), node('small', `#${row.id} · ${row.display_date || row.date}`, 'filepafo-mobile-date'), node('small', `${s.files}: ${row.attachment_count}`, 'filepafo-mobile-files'));
     const attachments = node('td', String(row.attachment_count)); attachments.setAttribute('aria-label', `${s.attachmentRefs}: ${row.attachment_count}`);
 				td.append(box); tr.append(td, identity, attachments); $('rows').append(tr);
 			}
@@ -174,7 +174,7 @@
 		$('rows').querySelectorAll('input').forEach(el => { el.checked = checked; }); invalidate();
 	});
  $('partial').addEventListener('change', refreshButtons);
- function showPreview() { if (allPeriod || selected.size > FFP.maxEntries) return beginJob(); if (!ready || filterDirty || !selected.size) { clearRecovery(); message(!ready ? s.notReady : filterDirty ? s.listChanged : s.emptySelection); return; } invalidate(); return operation(s.previewing, async () => {
+ function showPreview() { if (allPeriod || selected.size > FILEPAFO.maxEntries) return beginJob(); if (!ready || filterDirty || !selected.size) { clearRecovery(); message(!ready ? s.notReady : filterDirty ? s.listChanged : s.emptySelection); return; } invalidate(); return operation(s.previewing, async () => {
 		preview = await request('preview', { form_id: $('form').value, ids: JSON.stringify([...selected]) });
 		$('totals').textContent = `${s.submissions}: ${preview.entries.length} · ${s.files}: ${preview.file_count} · ${size(preview.bytes)}${preview.warnings.length ? ` · ${s.warnings}: ${preview.warnings.length}` : ''}`;
 		$('warnings').replaceChildren(); $('warnings').hidden = !preview.warnings.length;
@@ -208,9 +208,9 @@
  $('select-period').addEventListener('click', () => { clearRecovery(); selected.clear(); selectedRows.clear(); allPeriod = true; $('rows').querySelectorAll('input').forEach(box => { box.checked = true; }); invalidate(); });
  function activeJob() { return job && ['selecting', 'discovering', 'checking', 'review', 'building'].includes(job.status); }
  async function jobRequest(action, extra = {}) {
-  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), FFP.requestTimeout);
+  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), FILEPAFO.requestTimeout);
   try {
-   const response = await fetch(FFP.url, {method: 'POST', credentials: 'same-origin', body: new URLSearchParams({action: `ffp_job_${action}`, nonce: FFP.nonce, ...extra}), signal: controller.signal});
+   const response = await fetch(FILEPAFO.url, {method: 'POST', credentials: 'same-origin', body: new URLSearchParams({action: `filepafo_job_${action}`, nonce: FILEPAFO.nonce, ...extra}), signal: controller.signal});
    const result = await response.json();
    if (!response.ok || !result.success) { const error = new Error(result.data?.message || s.error); error.reload = response.status === 403 || result.data?.code === 'session_expired'; throw error; }
    return result.data;
@@ -256,7 +256,7 @@
   $('job-cancel').textContent = job.status === 'ready' ? s.deleteArchives : s.cancelTask;
   $('job-omissions').hidden = job.status !== 'ready' || !job.warnings;
   $('job-cancel').hidden = ['cancelled', 'expired'].includes(job.status);
-  $('job-partial-label').hidden = !job.warnings; $('job').classList.toggle('ffp-job-incomplete', job.warnings > 0);
+  $('job-partial-label').hidden = !job.warnings; $('job').classList.toggle('filepafo-job-incomplete', job.warnings > 0);
   $('job-parts').replaceChildren(); $('job-review-list').replaceChildren(); $('job-pager').hidden = true; $('job-expiry').textContent = '';
   if (['review', 'ready'].includes(job.status)) {
    const data = await jobRequest(job.status === 'ready' ? 'parts' : 'review', {job: job.id, page: jobPage}); jobPages = data.pages;
@@ -270,7 +270,7 @@
    else {
     $('job-expiry').textContent = `${s.expires} ${expiryDate(job.expires)}`;
     for (const part of data.rows) {
-     const li = node('li', undefined, 'ffp-archive-part');
+     const li = node('li', undefined, 'filepafo-archive-part');
      const button = node('button', part.warnings ? s.downloadWithOmissions : s.downloadFull, 'button button-primary'); button.type = 'button';
      button.setAttribute('aria-label', `${button.textContent} · ${s.part} ${part.number + 1} ${s.of} ${job.parts}`);
      button.addEventListener('click', () => downloadPart(part.number));
@@ -283,7 +283,7 @@
   $('job-review').hidden = job.status !== 'review'; $('job-result').hidden = job.status !== 'ready';
   refreshButtons();
  }
- function expiryDate(timestamp) { try { return new Date(timestamp * 1000).toLocaleString((FFP.locale || 'en_US').split('_').slice(0, 2).join('-')); } catch (error) { return new Date(timestamp * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; } }
+ function expiryDate(timestamp) { try { return new Date(timestamp * 1000).toLocaleString((FILEPAFO.locale || 'en_US').split('_').slice(0, 2).join('-')); } catch (error) { return new Date(timestamp * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; } }
  function jobFailure(error, again) { retry = error.reload ? {label: s.reload, run: () => window.location.reload()} : {label: s.retryLoad, run: again}; message(error.message, true); }
  async function jobCommand(command) {
   if (!job || jobPolling) return;
@@ -296,14 +296,14 @@
   try {
    const current = await jobRequest('parts', {job: job.id, page: Math.floor(number / 10) + 1});
    if (!current.rows.some(row => row.number === number)) throw new Error(s.expiredJob);
-   let frame = document.getElementById('ffp-download-frame');
+   let frame = document.getElementById('filepafo-download-frame');
    if (!frame) {
-    frame = node('iframe'); frame.id = 'ffp-download-frame'; frame.name = 'ffp-download-frame'; frame.hidden = true; frame.title = s.downloadFull;
+    frame = node('iframe'); frame.id = 'filepafo-download-frame'; frame.name = 'filepafo-download-frame'; frame.hidden = true; frame.title = s.downloadFull;
     frame.addEventListener('load', () => { try { const text = frame.contentDocument.body.textContent; if (text.startsWith('{')) { const result = JSON.parse(text); if (!result.success) message(result.data?.message || s.error, true); } } catch (error) { /* Download responses do not expose a document. */ } });
     document.body.append(frame);
    }
-   const form = node('form'); form.method = 'POST'; form.action = FFP.url; form.target = frame.name;
-   for (const [name, value] of Object.entries({action: 'ffp_job_file', nonce: FFP.nonce, job: job.id, page: number + 1})) { const input = node('input'); input.type = 'hidden'; input.name = name; input.value = String(value); form.append(input); }
+   const form = node('form'); form.method = 'POST'; form.action = FILEPAFO.url; form.target = frame.name;
+   for (const [name, value] of Object.entries({action: 'filepafo_job_file', nonce: FILEPAFO.nonce, job: job.id, page: number + 1})) { const input = node('input'); input.type = 'hidden'; input.name = name; input.value = String(value); form.append(input); }
    document.body.append(form); form.submit(); form.remove(); message(s.downloadStarted);
   } catch (error) { jobFailure(error, () => downloadPart(number)); }
  }

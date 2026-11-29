@@ -53,6 +53,8 @@ try:
     run(wp + ['core', 'install', '--url=' + env['FFP_TEST_URL'], '--title=File Packs lab',
               '--admin_user=lab', '--admin_password=' + env['FFP_TEST_PASSWORD'],
               '--admin_email=lab@example.test', '--skip-email'])
+    run(wp + ['config', 'set', 'WP_DEBUG', 'true', '--raw'])
+    run(wp + ['config', 'set', 'WP_DEBUG_DISPLAY', 'false', '--raw'])
     run(wp + ['language', 'core', 'install', 'ru_RU'])
     run(wp + ['plugin', 'install', 'forminator', '--version=' + forminator, '--activate'])
     run(wp + ['plugin', 'install', 'plugin-check', '--version=2.1.0', '--activate'])

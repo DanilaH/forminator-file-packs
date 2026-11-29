@@ -2,7 +2,7 @@
 
 A WordPress plugin that exports selected saved Forminator submissions and local attachments into ZIP packages. Includes readable HTML cards, an HTML index, a CSV register, structured JSON and a warnings manifest. Original records and files remain unchanged.
 
-**Status: v0.4.1 candidate — WordPress.org review follow-up.** The technical slug is `file-packs-for-forminator`; the GitHub repository keeps its existing address. Complete native, Docker and actual VPS regression passes for 0.3.0 are recorded in [release readiness](docs/RELEASE_READINESS.md). The 0.4.1 candidate requires its own current-commit verification; historical passes do not certify it. WordPress.org publication and approval have not happened.
+**Status: v0.4.2 candidate — WordPress.org review follow-up.** The technical slug is `file-packs-for-forminator`; the GitHub repository keeps its existing address. Complete native, Docker and actual VPS regression passes for 0.3.0 are recorded in [release readiness](docs/RELEASE_READINESS.md). The 0.4.2 candidate requires its own current-commit verification; historical passes do not certify it. WordPress.org publication and approval have not happened.
 
 ## Use
 
@@ -24,7 +24,7 @@ An isolated Docker/VPS staging workflow is available separately; see [staging se
 
 See [setup and tests](docs/DEVELOPMENT.md), [verification report](docs/TEST_REPORT_2026-10-08.md), [integration notes](docs/ADAPTER.md), [roadmap](ROADMAP.md), [v1 specification](docs/V1_SPEC.md) and [remaining acceptance work](docs/ACCEPTANCE.md).
 
-Build the installable ZIP with `python3 scripts/build.py`. The output is `dist/file-packs-for-forminator-0.4.1-dev.zip`; development tests and fixtures are excluded.
+Build the installable ZIP with `python3 scripts/build.py`. The output is `dist/file-packs-for-forminator-0.4.2-dev.zip`; development tests and fixtures are excluded.
 
 ## Boundaries
 

@@ -31,14 +31,14 @@ if(process.env.FFP_TEST_LAB!=='1')throw Error('Disposable lab only');
   // Older Forminator responses omit entry_id. Require exactly one saved entry
   // with our marker in this freshly seeded form, rather than guessing an ID.
   const saved=await page.evaluate(async form=>{
-   const response=await fetch(FFP.url,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action:'ffp_entries',nonce:FFP.nonce,form_id:form})});
+   const response=await fetch(FILEPAFO.url,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action:'filepafo_entries',nonce:FILEPAFO.nonce,form_id:form})});
    const result=await response.json();if(!response.ok||!result.success)throw Error(JSON.stringify(result));
    return result.data.entries.filter(row=>row.summary==='REPEATER-TEST'||row.summary.startsWith('REPEATER-TEST ·')).map(row=>row.id);
   },fixture.form);
   if(saved.length!==1||(result.data.entry_id&&Number(result.data.entry_id)!==saved[0]))throw Error('Expected one matching persisted repeater submission');
   fixture.entry=saved[0];fs.writeFileSync(process.env.FFP_REPEATER_FIXTURE,JSON.stringify(fixture));
   const outcome=await page.evaluate(async f=>{
-   const request=async(action,extra)=>fetch(FFP.url,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action:'ffp_'+action,nonce:FFP.nonce,form_id:f.form,ids:JSON.stringify([f.entry]),...extra})});
+   const request=async(action,extra)=>fetch(FILEPAFO.url,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action:'filepafo_'+action,nonce:FILEPAFO.nonce,form_id:f.form,ids:JSON.stringify([f.entry]),...extra})});
    const result=await(await request('preview',{})).json();if(!result.success)throw Error(JSON.stringify(result));
    const p=result.data;if(p.file_count!==2*(f.files_per_row||1)||p.warnings.length)throw Error(JSON.stringify(p));
    const zip=await request('download',{fingerprint:p.fingerprint});if(!zip.ok)throw Error(await zip.text());

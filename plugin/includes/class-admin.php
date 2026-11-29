@@ -8,7 +8,7 @@ final class Admin {
   add_action( 'admin_menu', array( self::class, 'menu' ) );
   add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
   foreach ( array( 'forms', 'entries', 'preview', 'download', 'job_create', 'job_append', 'job_finish', 'job_start', 'job_cancel', 'job_status', 'job_review', 'job_parts', 'job_file' ) as $action ) {
-   add_action( 'wp_ajax_ffp_' . $action, static function () use ( $action ) { self::endpoint( $action ); } );
+   add_action( 'wp_ajax_filepafo_' . $action, static function () use ( $action ) { self::endpoint( $action ); } );
   }
  }
  public static function action_links( $links ) {
@@ -23,9 +23,9 @@ final class Admin {
  public static function assets( $hook ) {
   if ( 'tools_page_file-packs-for-forminator' !== $hook ) { return; }
   $base = plugin_dir_url( dirname( __DIR__ ) . '/file-packs-for-forminator.php' );
-  wp_enqueue_style( 'ffp-admin', $base . 'assets/admin.css', array(), VERSION );
-  wp_enqueue_script( 'ffp-admin', $base . 'assets/admin.js', array(), VERSION, true );
-  wp_localize_script( 'ffp-admin', 'FFP', array( 'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'ffp_export' ), 'locale' => determine_locale(), 'maxEntries' => MAX_ENTRIES, 'requestTimeout' => 90000, 'downloadTimeout' => 600000, 'strings' => array(
+  wp_enqueue_style( 'filepafo-admin', $base . 'assets/admin.css', array(), VERSION );
+  wp_enqueue_script( 'filepafo-admin', $base . 'assets/admin.js', array(), VERSION, true );
+  wp_localize_script( 'filepafo-admin', 'FILEPAFO', array( 'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'filepafo_export' ), 'locale' => determine_locale(), 'maxEntries' => MAX_ENTRIES, 'requestTimeout' => 90000, 'downloadTimeout' => 600000, 'strings' => array(
    'fileDetails' => __( 'File details', 'file-packs-for-forminator' ),
    'downloadWithOmissions' => __( 'Download ZIP with omissions', 'file-packs-for-forminator' ),
    'cancelTask' => __( 'Cancel task and delete its archives', 'file-packs-for-forminator' ),
@@ -89,71 +89,71 @@ final class Admin {
  }
  public static function page() {
   if ( ! current_user_can( Adapter::capability() ) ) { wp_die( esc_html__( 'Access denied.', 'file-packs-for-forminator' ) ); }
-  echo '<div class="wrap ffp" id="ffp-app"><h1 class="screen-reader-text">' . esc_html__( 'File Packs for Forminator', 'file-packs-for-forminator' ) . '</h1>';
+  echo '<div class="wrap filepafo" id="filepafo-app"><h1 class="screen-reader-text">' . esc_html__( 'File Packs for Forminator', 'file-packs-for-forminator' ) . '</h1>';
   if ( ! Adapter::available() ) { echo '<div class="notice notice-warning"><p>' . esc_html__( 'Activate Forminator to start exporting.', 'file-packs-for-forminator' ) . '</p></div></div>'; return; }
   ?>
-  <div id="ffp-notification" class="ffp-notification" hidden><div id="ffp-status" role="status" aria-live="polite"></div><button id="ffp-retry" class="button" hidden></button><button id="ffp-cancel" class="button" hidden><?php esc_html_e( 'Stop waiting', 'file-packs-for-forminator' ); ?></button></div>
-  <section id="ffp-workspace" class="ffp-panel" aria-labelledby="ffp-main-heading">
-   <h2 id="ffp-main-heading"><?php esc_html_e( 'Download submissions with attachments', 'file-packs-for-forminator' ); ?></h2>
-   <p class="ffp-intro"><?php esc_html_e( 'Select submissions to get their details and attached files in ZIP archives. Originals stay on your site.', 'file-packs-for-forminator' ); ?></p>
-   <div id="ffp-environment" class="ffp-environment" aria-labelledby="ffp-environment-heading">
-    <strong id="ffp-environment-heading"><?php esc_html_e( 'Checking export requirements…', 'file-packs-for-forminator' ); ?></strong>
-    <p id="ffp-readiness" role="status" aria-live="polite"><?php esc_html_e( 'Checking export requirements…', 'file-packs-for-forminator' ); ?></p>
-    <ul id="ffp-requirements"></ul><button id="ffp-check" class="button"><?php esc_html_e( 'Check again', 'file-packs-for-forminator' ); ?></button>
+  <div id="filepafo-notification" class="filepafo-notification" hidden><div id="filepafo-status" role="status" aria-live="polite"></div><button id="filepafo-retry" class="button" hidden></button><button id="filepafo-cancel" class="button" hidden><?php esc_html_e( 'Stop waiting', 'file-packs-for-forminator' ); ?></button></div>
+  <section id="filepafo-workspace" class="filepafo-panel" aria-labelledby="filepafo-main-heading">
+   <h2 id="filepafo-main-heading"><?php esc_html_e( 'Download submissions with attachments', 'file-packs-for-forminator' ); ?></h2>
+   <p class="filepafo-intro"><?php esc_html_e( 'Select submissions to get their details and attached files in ZIP archives. Originals stay on your site.', 'file-packs-for-forminator' ); ?></p>
+   <div id="filepafo-environment" class="filepafo-environment" aria-labelledby="filepafo-environment-heading">
+    <strong id="filepafo-environment-heading"><?php esc_html_e( 'Checking export requirements…', 'file-packs-for-forminator' ); ?></strong>
+    <p id="filepafo-readiness" role="status" aria-live="polite"><?php esc_html_e( 'Checking export requirements…', 'file-packs-for-forminator' ); ?></p>
+    <ul id="filepafo-requirements"></ul><button id="filepafo-check" class="button"><?php esc_html_e( 'Check again', 'file-packs-for-forminator' ); ?></button>
    </div>
-   <div class="ffp-form-controls">
-    <div class="ffp-form-choice"><label id="ffp-form-heading" for="ffp-form"><?php esc_html_e( 'Choose a form', 'file-packs-for-forminator' ); ?></label><select id="ffp-form"><option value=""><?php esc_html_e( 'Choose a form', 'file-packs-for-forminator' ); ?></option></select></div>
-    <details id="ffp-form-search"><summary><?php esc_html_e( 'Find a form', 'file-packs-for-forminator' ); ?></summary><label class="screen-reader-text" for="ffp-search"><?php esc_html_e( 'Find a form', 'file-packs-for-forminator' ); ?></label><input id="ffp-search" type="search" maxlength="100"><button id="ffp-search-button" class="button"><?php esc_html_e( 'Search', 'file-packs-for-forminator' ); ?></button></details>
+   <div class="filepafo-form-controls">
+    <div class="filepafo-form-choice"><label id="filepafo-form-heading" for="filepafo-form"><?php esc_html_e( 'Choose a form', 'file-packs-for-forminator' ); ?></label><select id="filepafo-form"><option value=""><?php esc_html_e( 'Choose a form', 'file-packs-for-forminator' ); ?></option></select></div>
+    <details id="filepafo-form-search"><summary><?php esc_html_e( 'Find a form', 'file-packs-for-forminator' ); ?></summary><label class="screen-reader-text" for="filepafo-search"><?php esc_html_e( 'Find a form', 'file-packs-for-forminator' ); ?></label><input id="filepafo-search" type="search" maxlength="100"><button id="filepafo-search-button" class="button"><?php esc_html_e( 'Search', 'file-packs-for-forminator' ); ?></button></details>
    </div>
-   <p id="ffp-form-note" class="description"></p><a id="ffp-form-help" href="<?php echo esc_url( admin_url( 'admin.php?page=forminator' ) ); ?>" hidden><?php esc_html_e( 'Open Forminator', 'file-packs-for-forminator' ); ?></a>
-   <div id="ffp-selection" hidden>
-    <div class="ffp-period-bar"><strong><?php esc_html_e( 'Period', 'file-packs-for-forminator' ); ?></strong><button id="ffp-reset-period" class="button"><?php esc_html_e( 'All dates', 'file-packs-for-forminator' ); ?></button><button id="ffp-week" class="button"><?php esc_html_e( 'Last 7 days', 'file-packs-for-forminator' ); ?></button><button id="ffp-month" class="button"><?php esc_html_e( 'This month', 'file-packs-for-forminator' ); ?></button></div>
-    <details id="ffp-custom-period"><summary><?php esc_html_e( 'Choose other dates', 'file-packs-for-forminator' ); ?></summary>
-     <div class="ffp-controls"><div><label for="ffp-from"><?php esc_html_e( 'From', 'file-packs-for-forminator' ); ?></label><input type="date" id="ffp-from"></div><div><label for="ffp-to"><?php esc_html_e( 'Through', 'file-packs-for-forminator' ); ?></label><input type="date" id="ffp-to"></div><button id="ffp-filter" class="button"><?php esc_html_e( 'Apply period', 'file-packs-for-forminator' ); ?></button></div>
-     <p id="ffp-timezone" class="description"></p>
+   <p id="filepafo-form-note" class="description"></p><a id="filepafo-form-help" href="<?php echo esc_url( admin_url( 'admin.php?page=forminator' ) ); ?>" hidden><?php esc_html_e( 'Open Forminator', 'file-packs-for-forminator' ); ?></a>
+   <div id="filepafo-selection" hidden>
+    <div class="filepafo-period-bar"><strong><?php esc_html_e( 'Period', 'file-packs-for-forminator' ); ?></strong><button id="filepafo-reset-period" class="button"><?php esc_html_e( 'All dates', 'file-packs-for-forminator' ); ?></button><button id="filepafo-week" class="button"><?php esc_html_e( 'Last 7 days', 'file-packs-for-forminator' ); ?></button><button id="filepafo-month" class="button"><?php esc_html_e( 'This month', 'file-packs-for-forminator' ); ?></button></div>
+    <details id="filepafo-custom-period"><summary><?php esc_html_e( 'Choose other dates', 'file-packs-for-forminator' ); ?></summary>
+     <div class="filepafo-controls"><div><label for="filepafo-from"><?php esc_html_e( 'From', 'file-packs-for-forminator' ); ?></label><input type="date" id="filepafo-from"></div><div><label for="filepafo-to"><?php esc_html_e( 'Through', 'file-packs-for-forminator' ); ?></label><input type="date" id="filepafo-to"></div><button id="filepafo-filter" class="button"><?php esc_html_e( 'Apply period', 'file-packs-for-forminator' ); ?></button></div>
+     <p id="filepafo-timezone" class="description"></p>
     </details>
-    <p id="ffp-applied-period" class="description"></p>
-    <div class="ffp-selection-bar"><label><input id="ffp-all" type="checkbox"> <?php esc_html_e( 'Select this page', 'file-packs-for-forminator' ); ?></label><button id="ffp-select-period" class="button"><?php esc_html_e( 'Select all submissions in this period', 'file-packs-for-forminator' ); ?></button><button id="ffp-clear" class="button-link"><?php esc_html_e( 'Clear selection', 'file-packs-for-forminator' ); ?></button></div>
-    <table class="widefat striped ffp-table"><thead><tr><th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Select', 'file-packs-for-forminator' ); ?></span></th><th scope="col"><?php esc_html_e( 'Submission', 'file-packs-for-forminator' ); ?></th><th scope="col"><?php esc_html_e( 'Attachments', 'file-packs-for-forminator' ); ?></th></tr></thead><tbody id="ffp-rows"></tbody></table>
-    <div id="ffp-pagination" class="ffp-pagination"><button id="ffp-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="ffp-page"></span><button id="ffp-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div>
-    <div class="ffp-action-bar"><strong id="ffp-count" aria-live="polite"></strong><button id="ffp-preview-button" class="button button-primary" disabled><?php esc_html_e( 'Check and download', 'file-packs-for-forminator' ); ?></button></div>
-    <p id="ffp-selection-help" class="description"></p>
-    <details id="ffp-selected-review"><summary><?php esc_html_e( 'Review selected submissions', 'file-packs-for-forminator' ); ?></summary><p class="description"><?php esc_html_e( 'Selection is kept when moving between pages.', 'file-packs-for-forminator' ); ?></p><ul id="ffp-selected-list"></ul></details>
+    <p id="filepafo-applied-period" class="description"></p>
+    <div class="filepafo-selection-bar"><label><input id="filepafo-all" type="checkbox"> <?php esc_html_e( 'Select this page', 'file-packs-for-forminator' ); ?></label><button id="filepafo-select-period" class="button"><?php esc_html_e( 'Select all submissions in this period', 'file-packs-for-forminator' ); ?></button><button id="filepafo-clear" class="button-link"><?php esc_html_e( 'Clear selection', 'file-packs-for-forminator' ); ?></button></div>
+    <table class="widefat striped filepafo-table"><thead><tr><th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Select', 'file-packs-for-forminator' ); ?></span></th><th scope="col"><?php esc_html_e( 'Submission', 'file-packs-for-forminator' ); ?></th><th scope="col"><?php esc_html_e( 'Attachments', 'file-packs-for-forminator' ); ?></th></tr></thead><tbody id="filepafo-rows"></tbody></table>
+    <div id="filepafo-pagination" class="filepafo-pagination"><button id="filepafo-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="filepafo-page"></span><button id="filepafo-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div>
+    <div class="filepafo-action-bar"><strong id="filepafo-count" aria-live="polite"></strong><button id="filepafo-preview-button" class="button button-primary" disabled><?php esc_html_e( 'Check and download', 'file-packs-for-forminator' ); ?></button></div>
+    <p id="filepafo-selection-help" class="description"></p>
+    <details id="filepafo-selected-review"><summary><?php esc_html_e( 'Review selected submissions', 'file-packs-for-forminator' ); ?></summary><p class="description"><?php esc_html_e( 'Selection is kept when moving between pages.', 'file-packs-for-forminator' ); ?></p><ul id="filepafo-selected-list"></ul></details>
    </div>
-   <section id="ffp-preview" class="ffp-confirmation" aria-labelledby="ffp-preview-heading" hidden>
-    <h3 id="ffp-preview-heading" tabindex="-1"><?php esc_html_e( 'Ready to download', 'file-packs-for-forminator' ); ?></h3>
-    <p id="ffp-totals" class="ffp-totals"></p><div id="ffp-warnings" class="ffp-warnings" hidden></div>
-    <p id="ffp-warning-help" hidden><?php esc_html_e( 'Some files cannot be included. Review the reasons before downloading.', 'file-packs-for-forminator' ); ?></p>
-    <label id="ffp-partial-label" class="ffp-partial" hidden><input type="checkbox" id="ffp-partial"> <?php esc_html_e( 'I agree to download without the files listed above.', 'file-packs-for-forminator' ); ?></label>
-    <button id="ffp-download" class="button button-primary"><?php esc_html_e( 'Download ZIP', 'file-packs-for-forminator' ); ?></button>
-    <details id="ffp-content-review"><summary><?php esc_html_e( 'View included files', 'file-packs-for-forminator' ); ?></summary><div id="ffp-tree"></div></details>
+   <section id="filepafo-preview" class="filepafo-confirmation" aria-labelledby="filepafo-preview-heading" hidden>
+    <h3 id="filepafo-preview-heading" tabindex="-1"><?php esc_html_e( 'Ready to download', 'file-packs-for-forminator' ); ?></h3>
+    <p id="filepafo-totals" class="filepafo-totals"></p><div id="filepafo-warnings" class="filepafo-warnings" hidden></div>
+    <p id="filepafo-warning-help" hidden><?php esc_html_e( 'Some files cannot be included. Review the reasons before downloading.', 'file-packs-for-forminator' ); ?></p>
+    <label id="filepafo-partial-label" class="filepafo-partial" hidden><input type="checkbox" id="filepafo-partial"> <?php esc_html_e( 'I agree to download without the files listed above.', 'file-packs-for-forminator' ); ?></label>
+    <button id="filepafo-download" class="button button-primary"><?php esc_html_e( 'Download ZIP', 'file-packs-for-forminator' ); ?></button>
+    <details id="filepafo-content-review"><summary><?php esc_html_e( 'View included files', 'file-packs-for-forminator' ); ?></summary><div id="filepafo-tree"></div></details>
    </section>
-   <section id="ffp-job" class="ffp-confirmation" aria-labelledby="ffp-job-heading" hidden>
-    <h3 id="ffp-job-heading" tabindex="-1"><?php esc_html_e( 'Large export', 'file-packs-for-forminator' ); ?></h3>
-    <p id="ffp-job-status" role="status" aria-live="polite"></p><p id="ffp-job-totals"></p>
-    <details id="ffp-job-background"><summary><?php esc_html_e( 'About background processing', 'file-packs-for-forminator' ); ?></summary><p class="description"><?php esc_html_e( 'Progress is saved on this site. You can return to this page. Background processing may wait for site visits; keeping this page open also advances the task.', 'file-packs-for-forminator' ); ?></p></details>
-    <div id="ffp-job-review" hidden><p><?php esc_html_e( 'Review the checked submissions and omissions before starting. Large exports are split into independent ZIP files.', 'file-packs-for-forminator' ); ?></p><p id="ffp-job-review-note" class="description" hidden></p><ul id="ffp-job-review-list"></ul><label id="ffp-job-partial-label" hidden><input id="ffp-job-partial" type="checkbox"> <?php esc_html_e( 'I accept all reported omissions, including those on other review pages.', 'file-packs-for-forminator' ); ?></label><button id="ffp-job-start" class="button button-primary"><?php esc_html_e( 'Start export', 'file-packs-for-forminator' ); ?></button></div>
-    <details id="ffp-job-omissions" hidden><summary><?php esc_html_e( 'View omission reasons', 'file-packs-for-forminator' ); ?></summary><ul id="ffp-job-omission-list"></ul><p id="ffp-job-omission-note" class="description"></p><div id="ffp-job-omission-pager" hidden><button id="ffp-job-omission-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="ffp-job-omission-page"></span><button id="ffp-job-omission-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div></details>
-    <ul id="ffp-job-parts"></ul><p id="ffp-job-expiry" class="description"></p>
-    <div id="ffp-job-pager" hidden><button id="ffp-job-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="ffp-job-page"></span><button id="ffp-job-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div>
-    <button id="ffp-job-resume" class="button"><?php esc_html_e( 'Refresh progress', 'file-packs-for-forminator' ); ?></button><button id="ffp-job-cancel" class="button-link"><?php esc_html_e( 'Cancel task and delete its archives', 'file-packs-for-forminator' ); ?></button>
-    <p id="ffp-job-result" hidden><?php esc_html_e( 'Download each ZIP separately. Extract it and open index.html. Each part contains its own register and submission folders.', 'file-packs-for-forminator' ); ?></p>
+   <section id="filepafo-job" class="filepafo-confirmation" aria-labelledby="filepafo-job-heading" hidden>
+    <h3 id="filepafo-job-heading" tabindex="-1"><?php esc_html_e( 'Large export', 'file-packs-for-forminator' ); ?></h3>
+    <p id="filepafo-job-status" role="status" aria-live="polite"></p><p id="filepafo-job-totals"></p>
+    <details id="filepafo-job-background"><summary><?php esc_html_e( 'About background processing', 'file-packs-for-forminator' ); ?></summary><p class="description"><?php esc_html_e( 'Progress is saved on this site. You can return to this page. Background processing may wait for site visits; keeping this page open also advances the task.', 'file-packs-for-forminator' ); ?></p></details>
+    <div id="filepafo-job-review" hidden><p><?php esc_html_e( 'Review the checked submissions and omissions before starting. Large exports are split into independent ZIP files.', 'file-packs-for-forminator' ); ?></p><p id="filepafo-job-review-note" class="description" hidden></p><ul id="filepafo-job-review-list"></ul><label id="filepafo-job-partial-label" hidden><input id="filepafo-job-partial" type="checkbox"> <?php esc_html_e( 'I accept all reported omissions, including those on other review pages.', 'file-packs-for-forminator' ); ?></label><button id="filepafo-job-start" class="button button-primary"><?php esc_html_e( 'Start export', 'file-packs-for-forminator' ); ?></button></div>
+    <details id="filepafo-job-omissions" hidden><summary><?php esc_html_e( 'View omission reasons', 'file-packs-for-forminator' ); ?></summary><ul id="filepafo-job-omission-list"></ul><p id="filepafo-job-omission-note" class="description"></p><div id="filepafo-job-omission-pager" hidden><button id="filepafo-job-omission-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="filepafo-job-omission-page"></span><button id="filepafo-job-omission-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div></details>
+    <ul id="filepafo-job-parts"></ul><p id="filepafo-job-expiry" class="description"></p>
+    <div id="filepafo-job-pager" hidden><button id="filepafo-job-prev" class="button"><?php esc_html_e( 'Previous', 'file-packs-for-forminator' ); ?></button><span id="filepafo-job-page"></span><button id="filepafo-job-next" class="button"><?php esc_html_e( 'Next', 'file-packs-for-forminator' ); ?></button></div>
+    <button id="filepafo-job-resume" class="button"><?php esc_html_e( 'Refresh progress', 'file-packs-for-forminator' ); ?></button><button id="filepafo-job-cancel" class="button-link"><?php esc_html_e( 'Cancel task and delete its archives', 'file-packs-for-forminator' ); ?></button>
+    <p id="filepafo-job-result" hidden><?php esc_html_e( 'Download each ZIP separately. Extract it and open index.html. Each part contains its own register and submission folders.', 'file-packs-for-forminator' ); ?></p>
    </section>
-   <section id="ffp-result" class="ffp-confirmation" aria-labelledby="ffp-result-heading" hidden>
-    <h3 id="ffp-result-heading" tabindex="-1"><?php esc_html_e( 'Download started', 'file-packs-for-forminator' ); ?></h3>
-    <p id="ffp-result-status"></p><p><strong id="ffp-result-name"></strong></p>
+   <section id="filepafo-result" class="filepafo-confirmation" aria-labelledby="filepafo-result-heading" hidden>
+    <h3 id="filepafo-result-heading" tabindex="-1"><?php esc_html_e( 'Download started', 'file-packs-for-forminator' ); ?></h3>
+    <p id="filepafo-result-status"></p><p><strong id="filepafo-result-name"></strong></p>
     <p><?php esc_html_e( 'Extract the ZIP and open index.html to see your submissions and files.', 'file-packs-for-forminator' ); ?></p>
-    <div class="ffp-result-example"><strong>index.html</strong><span><?php esc_html_e( 'Submission list → submission details → attached files', 'file-packs-for-forminator' ); ?></span></div>
+    <div class="filepafo-result-example"><strong>index.html</strong><span><?php esc_html_e( 'Submission list → submission details → attached files', 'file-packs-for-forminator' ); ?></span></div>
     <p class="description"><?php esc_html_e( 'Keep the extracted folder together so the file links work.', 'file-packs-for-forminator' ); ?></p>
    </section>
-   <details class="ffp-help"><summary><?php esc_html_e( 'How it works', 'file-packs-for-forminator' ); ?></summary>
+   <details class="filepafo-help"><summary><?php esc_html_e( 'How it works', 'file-packs-for-forminator' ); ?></summary>
     <p><?php esc_html_e( 'Choose a form, select submissions, check the contents and download the ZIP. No setup is required.', 'file-packs-for-forminator' ); ?></p>
     <p><?php esc_html_e( 'Extract the ZIP and open index.html in your browser to view submissions and attachments. Open register.csv in a spreadsheet application; data.json is for automated processing.', 'file-packs-for-forminator' ); ?></p>
     <p><?php esc_html_e( 'Only attachments stored locally on this site are supported. Remote storage and unsupported file types are reported in the preview.', 'file-packs-for-forminator' ); ?></p>
     <p><?php esc_html_e( 'Attachment counts in the list reflect saved file references. Availability is checked before downloading.', 'file-packs-for-forminator' ); ?></p>
     <p><?php esc_html_e( 'Changing the period clears selection after the new list loads. Dates use the site timezone.', 'file-packs-for-forminator' ); ?></p>
     <p><?php esc_html_e( 'Large exports have no fixed submission-count limit and are split into ZIP parts. Each submission in a large export may contain up to 100 MiB of attachments, 500 attachments and 1 MiB of field data. Smaller selections use the quick ZIP route. Available disk space and hosting resources still limit exports.', 'file-packs-for-forminator' ); ?></p>
-    <button id="ffp-check-ready" class="button"><?php esc_html_e( 'Check export requirements', 'file-packs-for-forminator' ); ?></button>
+    <button id="filepafo-check-ready" class="button"><?php esc_html_e( 'Check export requirements', 'file-packs-for-forminator' ); ?></button>
    </details>
   </section></div>
   <?php
@@ -176,7 +176,7 @@ final class Admin {
    // Shared gate for every registered AJAX action, including task changes/downloads.
    // Authorization is independent of the nonce and runs before reading request data.
    Adapter::authorize();
-   if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) || ! check_ajax_referer( 'ffp_export', 'nonce', false ) ) { wp_send_json_error( array( 'code' => 'session_expired', 'message' => __( 'Your session expired or the request is invalid. Refresh this page.', 'file-packs-for-forminator' ) ), 403 ); }
+   if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) || ! check_ajax_referer( 'filepafo_export', 'nonce', false ) ) { wp_send_json_error( array( 'code' => 'session_expired', 'message' => __( 'Your session expired or the request is invalid. Refresh this page.', 'file-packs-for-forminator' ) ), 403 ); }
    if ( 'forms' === $action ) { $data = Adapter::forms( isset( $_POST['search'] ) && is_string( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '' ); $data['readiness'] = Package::readiness(); $data['periods'] = self::periods(); $data['job'] = Jobs::latest(); wp_send_json_success( $data ); }
    if ( str_starts_with( $action, 'job_' ) ) { self::job_endpoint( $action ); }
    $form_id = self::id( isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? sanitize_text_field( wp_unslash( $_POST['form_id'] ) ) : '' );
@@ -213,7 +213,7 @@ final class Admin {
     nocache_headers();
     header( 'Content-Type: application/zip' ); header( 'X-Content-Type-Options: nosniff' );
     header( 'Content-Disposition: attachment; filename="form-' . $form_id . '-file-pack.zip"; filename*=UTF-8\'\'' . rawurlencode( self::download_name( $plan ) ) );
-    header( 'X-FFP-Warnings: ' . count( $package->plan['warnings'] ) );
+    header( 'X-FILEPAFO-Warnings: ' . count( $package->plan['warnings'] ) );
     header( 'Content-Length: ' . filesize( $package->path() ) );
     readfile( $package->path() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream the authorized private archive without loading it into PHP memory.
    } finally { $package->cleanup(); }
@@ -223,7 +223,7 @@ final class Admin {
  }
  private static function job_endpoint( $action ) {
   Adapter::authorize();
-  if ( ! check_ajax_referer( 'ffp_export', 'nonce', false ) ) { throw new \RuntimeException( esc_html__( 'Your session expired or the request is invalid. Refresh this page.', 'file-packs-for-forminator' ) ); }
+  if ( ! check_ajax_referer( 'filepafo_export', 'nonce', false ) ) { throw new \RuntimeException( esc_html__( 'Your session expired or the request is invalid. Refresh this page.', 'file-packs-for-forminator' ) ); }
   $id = isset( $_POST['job'] ) && is_string( $_POST['job'] ) ? sanitize_text_field( wp_unslash( $_POST['job'] ) ) : '';
   if ( 'job_create' === $action ) {
    $form = self::id( isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? sanitize_text_field( wp_unslash( $_POST['form_id'] ) ) : '' );
