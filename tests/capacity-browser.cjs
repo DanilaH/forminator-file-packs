@@ -46,7 +46,7 @@ if(process.env.FFP_TEST_LAB!=='1')throw Error('Disposable lab only');
    const rgb=value=>{const a=value.match(/[\d.]+/g)?.map(Number);return a&&a.length>=3?[...a.slice(0,3),a[3]??1]:[255,255,255,1];};
    const luminance=color=>color.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
    const failures=[];let checked=0;
-   for(const el of document.querySelectorAll('.filepafo-intro,.filepafo-panel h2,.filepafo-controls label,.filepafo-table th,.filepafo-table td,.filepafo-totals,.ffp details summary,.filepafo-panel .button-primary')){
+   for(const el of document.querySelectorAll('.filepafo-intro,.filepafo-panel h2,.filepafo-controls label,.filepafo-table th,.filepafo-table td,.filepafo-totals,.filepafo details summary,.filepafo-panel .button-primary')){
     if(!el.getClientRects().length||!el.textContent.trim())continue;
     const style=getComputedStyle(el);let bg=[255,255,255,1];const ancestors=[];
     for(let parent=el;parent;parent=parent.parentElement)ancestors.unshift(parent);
