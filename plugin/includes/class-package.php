@@ -20,7 +20,7 @@ final class Package {
    $root = self::private_root();
    $probe = $root . '/probe-' . bin2hex( random_bytes( 16 ) );
    $stream = @fopen( $probe, 'xb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Exclusive probe in verified private storage; no remote filesystem fallback.
-   if ( ! $stream || ! @chmod( $probe, 0600 ) || 3 !== @fwrite( $stream, 'FFP' ) || ! @fflush( $stream ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Restrict and verify a bounded write in the already validated local private filesystem; remote/FTP fallback cannot verify the same storage.
+   if ( ! $stream || ! @chmod( $probe, 0600 ) || 8 !== @fwrite( $stream, 'FILEPAFO' ) || ! @fflush( $stream ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Restrict and verify a bounded write in the already validated local private filesystem; remote/FTP fallback cannot verify the same storage.
     throw new StorageException( esc_html__( 'Could not verify private storage. Ask your hosting administrator to check its write permissions.', 'file-packs-for-forminator' ) );
    }
    $result['storage'] = true;
@@ -35,7 +35,7 @@ final class Package {
   $result['ready'] = $result['zip'] && $result['storage']; return $result;
  }
 	public static function private_root() {
-		$base = realpath( defined( 'FFP_PRIVATE_TEMP_DIR' ) ? FFP_PRIVATE_TEMP_DIR : sys_get_temp_dir() );
+		$base = realpath( defined( 'FILEPAFO_PRIVATE_TEMP_DIR' ) ? FILEPAFO_PRIVATE_TEMP_DIR : sys_get_temp_dir() );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Private local streams, restrictive permissions and atomic locks require native operations; no FTP or remote filesystem fallback.
 		if ( ! $base || ! is_writable( $base ) ) { throw new \RuntimeException( esc_html__( 'Private temporary storage is unavailable. Ask your hosting administrator to configure writable storage outside public web directories.', 'file-packs-for-forminator' ) ); }
 		$uploads = wp_upload_dir();
@@ -43,7 +43,7 @@ final class Package {
 			$public = $public ? realpath( $public ) : false;
 			if ( $public && ( $base === $public || Adapter::within( $base, $public ) ) ) { throw new \RuntimeException( esc_html__( 'Temporary storage must be outside all public web directories.', 'file-packs-for-forminator' ) ); }
 		}
-		$root = $base . '/ffp-private-' . substr( hash( 'sha256', ABSPATH ), 0, 20 );
+		$root = $base . '/filepafo-private-' . substr( hash( 'sha256', ABSPATH ), 0, 20 );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Private local streams, restrictive permissions and atomic locks require native operations; no FTP or remote filesystem fallback.
 		if ( is_link( $root ) || ( ! is_dir( $root ) && ! @mkdir( $root, 0700 ) ) || ! @chmod( $root, 0700 ) || realpath( $root ) !== $root ) { throw new \RuntimeException( esc_html__( 'Cannot create private temporary storage.', 'file-packs-for-forminator' ) ); }
 		if ( DIRECTORY_SEPARATOR === '/' && ( fileperms( $root ) & 0077 ) ) { throw new \RuntimeException( esc_html__( 'Temporary storage permissions are unsafe.', 'file-packs-for-forminator' ) ); }
@@ -202,6 +202,12 @@ final class Package {
 		}
 		if ( ! $this->archive->addFile( $path, 'data.json' ) ) { throw new StorageException( esc_html__( 'Could not add package metadata.', 'file-packs-for-forminator' ) ); }
 	}
+	/**
+	 * Build standalone documents stored inside the downloaded ZIP, never a WordPress page.
+	 * Inline CSS deliberately keeps extracted cards readable offline. Enqueue APIs need
+	 * a live WordPress request and cannot render assets when this file is opened locally.
+	 * Admin-page assets use Admin::assets() and the WordPress enqueue API instead.
+	 */
 	private function html( $title, $body ) {
 		return '<!doctype html><html lang="' . esc_attr( str_replace( '_', '-', determine_locale() ) ) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>' . esc_html( $title ) . '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 24px;color:#17212b;background:#f5f7f9}main{background:white;border:1px solid #dce2e8;border-radius:10px;padding:28px}a{color:#145ca3}h1{line-height:1.2;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:12px}dt{font-weight:600}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.warning{background:#fff3d9;border-left:4px solid #b46b00;padding:12px}li{overflow-wrap:anywhere}@media(max-width:600px){dl{display:block}dd{margin-bottom:16px}}</style></head><body><main><h1>' . esc_html( $title ) . '</h1>' . $body . '</main></body></html>';
 	}

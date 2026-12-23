@@ -71,8 +71,8 @@ def saved_entry_id(result, form, serial):
     get('/wp-login.php', opener=lookup)
     post('/wp-login.php', {'log': os.environ.get('FFP_TEST_USER', 'lab'), 'pwd': os.environ['FFP_TEST_PASSWORD'], 'wp-submit': 'Log In', 'redirect_to': BASE + '/wp-admin/', 'testcookie': '1'}, opener=lookup)
     html = get('/wp-admin/tools.php?page=file-packs-for-forminator', opener=lookup)
-    config = json.loads(re.search(r'var FFP = (\{.*?\});', html).group(1))
-    status, _, raw = post('/wp-admin/admin-ajax.php', {'action': 'ffp_entries', 'nonce': config['nonce'], 'form_id': form['form']}, opener=lookup)
+    config = json.loads(re.search(r'var FILEPAFO = (\{.*?\});', html).group(1))
+    status, _, raw = post('/wp-admin/admin-ajax.php', {'action': 'filepafo_entries', 'nonce': config['nonce'], 'form_id': form['form']}, opener=lookup)
     rows = json.loads(raw)['data']['entries']
     matches = [row['id'] for row in rows if row['summary'].startswith(serial + ' ·') or row['summary'] == serial]
     assert status == 200 and len(matches) == 1, 'Unique synthetic entry not saved'
@@ -113,14 +113,14 @@ for mode, form in fixture.items():
 get('/wp-login.php')
 post('/wp-login.php', {'log': os.environ.get('FFP_TEST_USER', 'lab'), 'pwd': os.environ['FFP_TEST_PASSWORD'], 'wp-submit': 'Log In', 'redirect_to': BASE + '/wp-admin/', 'testcookie': '1'})
 admin = get('/wp-admin/tools.php?page=file-packs-for-forminator')
-match = re.search(r'var FFP = (\{.*?\});', admin)
+match = re.search(r'var FILEPAFO = (\{.*?\});', admin)
 check(bool(match), 'admin page and script configuration load')
 config = json.loads(match.group(1))
 nonce = config['nonce']
 
 
 def api(action, data=None, opener=client):
-    return post('/wp-admin/admin-ajax.php', {'action': 'ffp_' + action, 'nonce': nonce, **(data or {})}, opener=opener)
+    return post('/wp-admin/admin-ajax.php', {'action': 'filepafo_' + action, 'nonce': nonce, **(data or {})}, opener=opener)
 
 
 for mode, form in fixture.items():
@@ -139,6 +139,11 @@ for mode, form in fixture.items():
         check(len(set(n.casefold() for n in z.namelist())) == len(z.namelist()), f'{mode}: no filename collisions')
         html = z.read(f'Request-{form["entry"]}/request.html').decode()
         check('<script>' not in html and 'Synthetic' not in html, f'{mode}: safe card and attachment links')
+        for document in ['index.html', f'Request-{form["entry"]}/request.html']:
+            content = z.read(document).decode()
+            check('<style>' in content and '<link' not in content and '<script' not in content
+                  and 'default-src &#39;none&#39;' in content and 'wp-content' not in content,
+                  f'{mode}: {document} remains self-contained offline with restrictive CSP')
         register = list(csv.reader(io.StringIO(z.read('register.csv').decode('utf-8-sig'))))
         check(len(register) == 3 and register[0][-2:] == ['Serial number [text-1]', 'Description [textarea-1]'], f'{mode}: register fields and rows')
     (artifacts / (mode + '-package.zip')).write_bytes(archive)
@@ -150,11 +155,29 @@ status, _, raw = api('preview', params)
 check(status == 400 and not json.loads(raw)['success'], 'entry from another form rejected')
 status, _, raw = api('entries', {'form_id': fixture['submission']['form'], 'from': '2026-02-31'})
 check(status == 400, 'invalid date rejected')
-status, _, raw = post('/wp-admin/admin-ajax.php', {'action': 'ffp_preview', 'nonce': 'invalid', 'form_id': fixture['submission']['form'], 'ids': '[1]'})
+status, _, raw = post('/wp-admin/admin-ajax.php', {'action': 'filepafo_preview', 'nonce': 'invalid', 'form_id': fixture['submission']['form'], 'ids': '[1]'})
 check(status == 403 and json.loads(raw)['data']['code']=='session_expired', 'invalid nonce rejected with session recovery code')
-for action in ['forms', 'entries', 'preview', 'download']:
+actions = ['forms', 'entries', 'preview', 'download', 'job_create', 'job_append',
+           'job_finish', 'job_start', 'job_cancel', 'job_status', 'job_review', 'job_parts', 'job_file']
+for action in actions:
     status, _, raw = api(action, params, opener=guest)
     check(status != 200 or raw == b'0', f'guest blocked: {action}')
+    for invalid in [None, 'invalid']:
+        payload = {'action': 'filepafo_' + action, **params}
+        if invalid is not None:
+            payload['nonce'] = invalid
+        status, _, raw = post('/wp-admin/admin-ajax.php', payload)
+        result = json.loads(raw)
+        check(status == 403 and result['data']['code'] == 'session_expired',
+              f'{action}: {"missing" if invalid is None else "invalid"} nonce blocked before action')
+    request = '/wp-admin/admin-ajax.php?' + urllib.parse.urlencode({'action': 'filepafo_' + action, 'nonce': nonce, **params})
+    try:
+        response = client.open(BASE + request)
+    except urllib.error.HTTPError as error:
+        response = error
+    result = json.loads(response.read())
+    check(response.status == 403 and result['data']['code'] == 'session_expired',
+          f'{action}: GET with valid nonce blocked before action')
 FIXTURE.write_text(json.dumps(fixture, indent=2))
 (artifacts / 'http-results.json').write_text(json.dumps({'checks': checks, 'count': len(checks)}, indent=2))
 print('HTTP integration checks:', len(checks))

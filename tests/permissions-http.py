@@ -21,9 +21,9 @@ def check(ok, name):
     print('PASS '+name, flush=True)
 def nonce():
     html=client.open(base+'/wp-admin/tools.php?page=file-packs-for-forminator').read().decode()
-    return json.loads(re.search(r'var FFP = (\{.*?\});', html).group(1))['nonce']
+    return json.loads(re.search(r'var FILEPAFO = (\{.*?\});', html).group(1))['nonce']
 def endpoint(action, token, extra=None):
-    return post('/wp-admin/admin-ajax.php', {'action':'ffp_'+action, 'nonce':token, 'form_id':fixture['form'], 'ids':json.dumps([fixture['entry']]), **(extra or {})})
+    return post('/wp-admin/admin-ajax.php', {'action':'filepafo_'+action, 'nonce':token, 'form_id':fixture['form'], 'ids':json.dumps([fixture['entry']]), **(extra or {})})
 configure('setup')
 try:
     configure('specific')
@@ -40,7 +40,7 @@ try:
         check(status==200 and headers.get_content_type()=='application/zip' and raw[:2]==b'PK',mode+': actual ZIP download allowed')
     for mode in ['revoked','excluded']:
         configure(mode)
-        for action in ['forms','entries','preview','download']:
+        for action in ['forms','entries','preview','download','job_create','job_append','job_finish','job_start','job_cancel','job_status','job_review','job_parts','job_file']:
             status, headers, raw=endpoint(action,token,{'fingerprint':preview['fingerprint']})
             data=json.loads(raw)
             check(status==400 and not data['success'] and 'permission' in data['data']['message'].lower() and headers.get_content_type()!='application/zip',mode+': '+action+' denied with existing session and nonce')

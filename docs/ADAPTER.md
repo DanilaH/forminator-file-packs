@@ -19,7 +19,7 @@ Preview contains counts, member names and warnings, without source paths or URLs
 
 Per export: 100 entries, 500 files, 100 MiB attachments, 1 MiB per textual field, 8 MiB total field text. One concurrent export per user. Private job permissions are 0700 on the tested Linux host; jobs and archives are removed after requests, and abandoned jobs older than one hour are cleaned opportunistically on a later export. There is no scheduler or persistent download link.
 
-Native filesystem operations are needed for atomic local locks, restrictive permissions and stream copies; narrowly documented Plugin Check exceptions reflect that design. Private storage defaults to system temporary storage. A host may define `FFP_PRIVATE_TEMP_DIR` as an existing private writable directory; public web roots are rejected.
+Native filesystem operations are needed for atomic local locks, restrictive permissions and stream copies; narrowly documented Plugin Check exceptions reflect that design. Private storage defaults to system temporary storage. A host may define `FILEPAFO_PRIVATE_TEMP_DIR` as an existing private writable directory; public web roots are rejected.
 
 Native single-upload repeater groups are verified through the real Forminator 1.58.0 UI. Forminator 1.57.1 also passed native single/multi, AJAX and Media Library cases on WP 6.5.5/PHP 8.2.32. Other repeater modes, offload plugins and additional versions remain unverified. Unknown storage is reported as unsupported. The authorization model is tested for admin, subscriber and guest; a specific-user entries permission and its revocation are also checked on 1.58.0; other custom role/exclusion configurations need additional coverage.
 
