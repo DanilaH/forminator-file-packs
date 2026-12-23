@@ -21,6 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - wordpress: '7.2'
+            php: '8.3'
+            forminator: '1.58.0'
           - wordpress: '7.1.3'
             php: '8.3'
             forminator: '1.58.0'
