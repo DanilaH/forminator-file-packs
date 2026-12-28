@@ -8,7 +8,7 @@ $GLOBALS['ffp_jobs_checks'] = array(); $GLOBALS['jobs_peak'] = 0; $GLOBALS['jobs
 function jobs_check( $ok, $name ) {  if ( ! $ok ) { throw new RuntimeException( $name ); } $GLOBALS['ffp_jobs_checks'][] = $name; echo 'PASS ' . $name . "\n"; }
 function jobs_reject( $fn, $name ) { try { $fn(); } catch ( RuntimeException $e ) { jobs_check( true, $name ); return; } throw new RuntimeException( 'Expected rejection: ' . $name ); }
 function jobs_advance( $id, $target, $max = 3000 ) { for ( $i = 0; $i < $max; ++$i ) { if ( function_exists( 'memory_reset_peak_usage' ) ) { memory_reset_peak_usage(); } $step_start = microtime( true ); Jobs::run( $id ); $GLOBALS['jobs_peak'] = max( $GLOBALS['jobs_peak'], memory_get_peak_usage( true ) ); $GLOBALS['jobs_step_seconds'] = max( $GLOBALS['jobs_step_seconds'], microtime( true ) - $step_start ); $s = Jobs::status( $id ); if ( $target === $s['status'] ) { return $s; } if ( 'error' === $s['status'] ) { throw new RuntimeException( $s['error'] ); } } throw new RuntimeException( 'No task progress: ' . $target ); }
-function jobs_remove( $id ) { Jobs::command( $id, 'cancel' ); for ( $i = 0; $i < 200; ++$i ) { Jobs::run( $id ); if ( ! is_dir( Package::private_root() . '/export-' . $id ) ) { return; } } throw new RuntimeException( 'Private task cleanup incomplete' ); }
+function jobs_remove( $id ) { $state=Jobs::status($id); if ('ready'===$state['status']) { Jobs::command($id,'delete',false,$id); } else { Jobs::command( $id, 'cancel' ); } for ( $i = 0; $i < 200; ++$i ) { Jobs::run( $id ); if ( ! is_dir( Package::private_root() . '/export-' . $id ) ) { return; } } throw new RuntimeException( 'Private task cleanup incomplete' ); }
 $form = Forminator_API::add_form( 'Large export lab', array(), array( 'formName' => 'Large export lab', 'store_submissions' => '1' ) );
 update_post_meta( $form, '_ffp_staging_fixture', '1' );
 Forminator_API::add_form_field( $form, 'text', array( 'field_label' => 'Serial' ) );
@@ -65,9 +65,9 @@ $resource = array( 'submissions' => $total, 'parts' => $ready['parts'], 'seconds
 $out = getenv( 'FFP_TEST_ARTIFACTS' );
 // Keep only a representative part for independent Python CRC/content validation.
 copy( Package::private_root() . '/export-' . $id . '/archive-0.zip', $out . '/large-first.zip' );
-jobs_remove( $id ); jobs_check( ! Jobs::latest(), 'Cancel removes private parts and the owner pointer' );
+jobs_remove( $id ); jobs_check( ! Jobs::latest(), 'Explicit ready deletion removes private parts and the owner pointer' );
 ini_set( 'memory_limit', $original_memory );
-$manual = Jobs::create( $form, 'manual' ); $id = $manual['id'];
+$manual = Jobs::create( $form, 'manual', '', '', 101 ); $id = $manual['id'];
 $first = array_slice( $ids, 0, 100 ); Jobs::append( $id, 0, $first ); Jobs::append( $id, 0, $first );
 Jobs::append( $id, 1, array( $ids[0], $ids[100] ) ); Jobs::command( $id, 'finish' );
 $review = jobs_advance( $id, 'review' ); jobs_check( 101 === $review['total'], '101 manual selections; lost-response retry and cross-chunk duplicates are idempotent' );
@@ -87,7 +87,7 @@ Jobs::command( $id, 'start' ); Jobs::run( $id );
 jobs_check( 'error' === Jobs::status( $id )['status'], 'Changed submission blocks publication of stale checked contents' ); jobs_remove( $id );
 
 $omitted = Forminator_API::add_form_entry( $form, array( array( 'name' => 'upload-1', 'value' => array( 'file' => array( 'file_path' => $root . '/missing-task.txt', 'file_url' => '' ) ) ) ) );
-$partial_task = Jobs::create( $form, 'manual' ); Jobs::append( $partial_task['id'], 0, array( $omitted ) ); Jobs::command( $partial_task['id'], 'finish' );
+$partial_task = Jobs::create( $form, 'manual', '', '', 1 ); Jobs::append( $partial_task['id'], 0, array( $omitted ) ); Jobs::command( $partial_task['id'], 'finish' );
 $partial_review = jobs_advance( $partial_task['id'], 'review' ); jobs_check( 1 === $partial_review['warnings'], 'Large review reports actual missing-file warning' );
 jobs_check( Jobs::review( $partial_task['id'], 1 )['warnings_only'] && 1 === count( Jobs::review( $partial_task['id'], 1 )['rows'] ), 'Omission review focuses on warned submissions instead of thousands of normal rows' );
 jobs_reject( static fn() => Jobs::command( $partial_task['id'], 'start' ), 'Large export requires explicit omission consent' );
@@ -96,7 +96,7 @@ jobs_check( 1 === $partial_ready['warnings'] && 0 === $partial_ready['files'], '
 copy( Package::private_root() . '/export-' . $partial_task['id'] . '/archive-0.zip', $out . '/large-partial.zip' ); jobs_remove( $partial_task['id'] );
 // One large object has a clear failure, even though the total-count ceiling is removed.
 $oversize = Forminator_API::add_form_entry( $form, array( array( 'name' => 'upload-1', 'value' => array( 'file' => array( 'file_path' => array_fill( 0, 501, $file ), 'file_url' => array_fill( 0, 501, '' ) ) ) ) ) );
-$too_large = Jobs::create( $form, 'manual' ); Jobs::append( $too_large['id'], 0, array( $oversize ) ); Jobs::command( $too_large['id'], 'finish' ); Jobs::run( $too_large['id'] );
+$too_large = Jobs::create( $form, 'manual', '', '', 1 ); Jobs::append( $too_large['id'], 0, array( $oversize ) ); Jobs::command( $too_large['id'], 'finish' ); Jobs::run( $too_large['id'] );
 jobs_check( 'error' === Jobs::status( $too_large['id'] )['status'], 'Oversized single submission fails without a ready archive claim' ); jobs_remove( $too_large['id'] );
 
 // Leave a small dedicated form for actual browser background/parts checks.
@@ -108,6 +108,7 @@ Forminator_API::add_form_field( $ui_form, 'upload', array( 'field_label' => 'Д�
 $ui_root = forminator_get_upload_path( $ui_form, 'uploads' ); wp_mkdir_p( $ui_root );
 $ui_file = $ui_root . '/document.txt'; file_put_contents( $ui_file, random_bytes( 1048576 ) );
 for ( $i = 0; $i < 101; ++$i ) { Forminator_API::add_form_entry( $ui_form, array( array( 'name' => 'text-1', 'value' => 'Клиент ' . $i ), array( 'name' => 'upload-1', 'value' => array( 'file' => array( 'file_path' => $ui_file, 'file_url' => '' ) ) ) ) ); }
+$fixture['large_cap'] = array( 'form'=>$form, 'id'=>$ids[0], 'count'=>$total );
 $fixture['large'] = array( 'form' => $ui_form, 'count' => 101, 'hash' => hash_file( 'sha256', $ui_file ) );
 $partial_form = Forminator_API::add_form( 'Заявки с пропусками', array(), array( 'formName' => 'Заявки с пропусками', 'store_submissions' => '1' ) ); update_post_meta( $partial_form, '_ffp_staging_fixture', '1' );
 Forminator_API::add_form_field( $partial_form, 'upload', array( 'field_label' => 'Документы', 'file-type' => 'multiple', 'upload-method' => 'submission' ) );

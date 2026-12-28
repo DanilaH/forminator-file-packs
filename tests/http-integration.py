@@ -158,7 +158,7 @@ check(status == 400, 'invalid date rejected')
 status, _, raw = post('/wp-admin/admin-ajax.php', {'action': 'filepafo_preview', 'nonce': 'invalid', 'form_id': fixture['submission']['form'], 'ids': '[1]'})
 check(status == 403 and json.loads(raw)['data']['code']=='session_expired', 'invalid nonce rejected with session recovery code')
 actions = ['forms', 'entries', 'preview', 'download', 'job_create', 'job_append',
-           'job_finish', 'job_start', 'job_cancel', 'job_status', 'job_review', 'job_parts', 'job_file']
+           'job_finish', 'job_start', 'job_cancel', 'job_status', 'job_review', 'job_parts', 'job_file', 'job_latest', 'job_delete', 'job_manifest']
 for action in actions:
     status, _, raw = api(action, params, opener=guest)
     check(status != 200 or raw == b'0', f'guest blocked: {action}')
