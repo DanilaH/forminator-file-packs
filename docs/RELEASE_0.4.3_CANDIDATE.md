@@ -1,6 +1,6 @@
 # File Packs 0.4.3 — exact candidate verification
 
-Status: **unreleased; native acceptance pending**. This branch does not publish to WordPress.org or alter main.
+Status: **unreleased; exact final acceptance passed**. Earlier sections record intermediate candidate gates, not the current result. This branch does not publish to WordPress.org or alter main.
 
 - Source freeze: `0850ef3e05b5f4cf2d7ac6507204772843988ff6` (based on reviewed 0.4.2 source `24f78fbb0379547d972fa1d61a196b88abe2b95a`).
 - Proposed installer: `file-packs-for-forminator-0.4.3-dev.zip`, 59,873 bytes, SHA-256 `9aa1de2862a18c37c699890033ee4a26381d3be8ca261aace74fd9fd5740f441`, exactly eleven entries. Independent local clean builds matched byte-for-byte, package checker, archive CRC and JavaScript syntax passed. PHP lint and native acceptance are separate CI gates.
@@ -26,3 +26,40 @@ Final guard source `b4127264aef6601e9e9778398d0111bc0fba8019`; independent insta
 Exact guard installer `48fe48143d8024e19b41d7712b030d989a7d8b8c5949217aafc4eab195f3eb5a` passed the entire actual native behavior at both PHP 8.1 / WordPress 6.5.5 and PHP 8.6 / WordPress 7.2 boundaries in [52339916801](https://github.com/DanilaH/forminator-file-packs/actions/runs/52339916801): native contextual Forminator links, scope/pagination and six real repeater combinations, explicit uncertain-response recovery, zero-progress disk/state guard, five-part independent ZIP/CSV/JSON/manifest verification, ready predecessor preservation, and current permissions. The PHP 8.6 case used the actual official 0.4.2 archive for upgrade: old artifact hashes/owner/site/original expiry remained exact, unfinished legacy work could not resume, and current ready A could not be silently replaced. Actual unattended Docker/SSH repeat deployment [52338254434](https://github.com/DanilaH/forminator-file-packs/actions/runs/52338254434) passed with these bytes. Both native boundary jobs stopped only on Plugin Check 2.1.0 recommendations: eight nonce-review warnings on read-only GET navigation context checks, with no errors. Actual exporter POST nonce validation and current role/site/form/entry scope remain unchanged. Five exact line-level PHPCS comments explain the read-only nature of those navigation checks; no blanket ignore or state-changing exception.
 
 Final source `ff30a7ba88c88c01ea6ff6ca9656cd4e98332248`; independently double-built installer 60,243 bytes SHA-256 `9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84`, RU archive SHA-256 `0fcc97c1bc2e9087a6cc7198cf03868f988a4bcc440e230a5ba16539c5988e99` unchanged. Both exact hashes are now pinned in the full native matrix and Docker staging builder. Final official Plugin Check, all eleven native and two multisite cases, package artifact and independent visual/evidence review still required; not published.
+
+## Final exact acceptance — 28 December 2026
+
+**All required gates passed on the exact final payload. Not published.** The installer source freeze `ff30a7ba88c88c01ea6ff6ca9656cd4e98332248` and tested feature tree `ff550afcfe8ac05359ec69b1549dca2bce1756bd` are fixed. No shipped source or archive bytes were changed by this evidence update.
+
+| Artifact | Bytes | SHA-256 | Verified current CI artifact |
+|---|---:|---|---|
+| Installable plugin ZIP (11 entries) | 60,243 | `9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84` | [18068909062](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/artifacts/18068909062) |
+| Separate standard RU PO/MO ZIP (2 entries) | 28,129 | `0fcc97c1bc2e9087a6cc7198cf03868f988a4bcc440e230a5ba16539c5988e99` | [18070431357](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/artifacts/18070431357) |
+
+Independent clean double builds and CI bytes match; downloaded outer archives and inner SHA/CRC/entry counts verified. The RU catalogue has no bundled plugin files or runtime translation hooks. Actual PHP lint, JS syntax and Plugin Check 2.1.0 passed the full single-site matrix with zero diagnostics (the exact documented read-only navigation exceptions do not cover exporter POSTs).
+
+[Final native run 52340987002](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002) passed all 13 cases plus Tested installable ZIP (job 161889030609). Actual successful cells:
+
+| WordPress | PHP | Forminator | Scope | Successful job |
+|---|---|---|---|---:|
+| 6.5.5 | 8.1.34 | 1.57.1 | Native | [161883972367](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972367) |
+| 6.5.5 | 8.2.37 | 1.57.1 | Native + official upgrade | [161883971790](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883971790) |
+| 6.5.5 | 8.2.37 | 1.58.0 | Native + official upgrade | [161883971802](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883971802) |
+| 6.5.5 | 8.2.37 | 1.59.1 | Native + official upgrade | [161883973788](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883973788) |
+| 6.9 | 8.3.38 | 1.59.1 | Native + official upgrade | [161883972165](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972165) |
+| 7.1.3 | 8.3.38 | 1.58.0 | Native + official upgrade | [161883972037](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972037) |
+| 7.2 | 8.1.34 | 1.59.1 | Native | [161883971951](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883971951) |
+| 7.2 | 8.3.38 | 1.58.0 | Native + official upgrade | [161883972039](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972039) |
+| 7.2 | 8.4.29 | 1.59.1 | Native + official upgrade | [161887077892](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161887077892) |
+| 7.2 | 8.5.14 | 1.59.1 | Native + official upgrade | [161883972352](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972352) |
+| 7.2 | 8.6.1 | 1.59.1 | Native + official upgrade | [161883972197](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883972197) |
+| 6.5.5 | 8.1.34 | 1.57.1 | Native multisite | [161883971639](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883971639) |
+| 7.2 | 8.6.1 | 1.59.1 | Native multisite | [161883971003](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987002/job/161883971003) |
+
+The one initial WP7.2/PHP8.4 historical local browser login wait timed out before navigation; one ordinary same-byte rerun passed the entire cell. PHP 8.1 tested the real current package; the authentic 0.4.2 archive requires PHP 8.2 and was not installed on 8.1 by bypassing its requirement. Nine other cells performed the actual immutable official 0.4.2 upgrade, verified executable archive bytes and old ready original hash/size/expiry/site/owner, current permission denial/recovery, explicit legacy unfinished restart and no checkpoint processing. Both native 8.1 boundary jobs passed, so the declared minimum is supported within the tested combinations, not arbitrary hosting certification.
+
+Each single-site cell independently verified the native Forminator list and specific entry links without auto-export, exact cross-form/forged-array refusal, scoped visible-summary/ID and saved-reference filters across actual pages, missing versus verified local references, all six real repeater upload modes, preserved selection on form search, committed create/append response loss with explicit authorized recovery, exact append retry and injected partial marker failure, three zero-progress duplicate attempts with unchanged physical hash/file-set/sequence, valid next mixed chunk, five independent ZIP parts with matching batch/period/identity/attachment hashes and final manifest, explicit ready predecessor protection and expiry/authorization. The source DB and attachment snapshots were preserved. Both multisite jobs used real network install, two sites with two owners, site page size one, same owner cross-site denial, foreign checkpoint invariance, actual per-site cron and native global uninstall preserving unrelated source, metadata and cron. No centralized cross-site UI was introduced.
+
+[Focused mobile run 52341483146](https://github.com/DanilaH/forminator-file-packs/actions/runs/52341483146) job 161885684301 used the exact current ZIPs on WP7.2/PHP8.6. Actual 390px previous-ready notification remained visible; the natural keyboard focus and unobscured hit target were verified for all five part-download controls, manifest, and Delete. Independent artifact [18070391302](https://github.com/DanilaH/forminator-file-packs/actions/runs/52341483146/artifacts/18070391302) CRC59 and outer SHA `d9782126c899b4854907fc8c6c7f5cbb1adb58982d4bc53a722fe5a452af49b2`; native EN/RU desktop/narrow pixels independently inspected. No broad accessibility or screen-reader certification.
+
+[Final Docker repeat staging 52340987349](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987349) job 161883972157 passed the exact installer and separate RU SHA checks, local SSH host-key/transfer/install/repeat deployment, two real unattended native cron runs (no browser/status processing), independently checked batch/ZIP and source invariance. Artifact [18068653299](https://github.com/DanilaH/forminator-file-packs/actions/runs/52340987349/artifacts/18068653299) outer SHA `913e30e638c0235018917dec6ded484155e73c47c8db814cbaee33be4c414e81` and CRC54 independently verified. This is an isolated hosting simulation, not a deployment to a customer site. The tested artifact's release/submission remains a separate decision.
