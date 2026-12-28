@@ -65,6 +65,8 @@ jobs:
             FFP_PHASE=seed wp --path="$root" --url=http://example.test/second eval-file "$probe"
             FFP_PHASE=isolation wp --path="$root" --url=http://example.test/second eval-file "$probe"
             FFP_PHASE=uninstall wp --path="$root" --url=http://example.test eval-file "$probe"
+            FFP_PHASE=postuninstall wp --path="$root" --url=http://example.test eval-file "$probe"
+            FFP_PHASE=postuninstall wp --path="$root" --url=http://example.test/second eval-file "$probe"
           } | tee "$RUNNER_TEMP/w5-results.txt"
           cat "$RUNNER_TEMP/w5-results.txt" >> "$GITHUB_STEP_SUMMARY"
           ! grep '^DEFECT ' "$RUNNER_TEMP/w5-results.txt"
