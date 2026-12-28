@@ -10,7 +10,7 @@ if(process.env.FFP_TEST_LAB!=='1')throw Error('Disposable only');
  const page=await browser.newPage({viewport:{width:1280,height:900},acceptDownloads:true});
  page.setDefaultTimeout(90000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  const snap=name=>page.screenshot({path:path.join(out,name+'.png'),fullPage:true});
- const ready=()=>page.waitForFunction(()=>document.querySelector('#ffp-app')?.getAttribute('aria-busy')==='false'&&document.querySelector('#ffp-form')?.disabled===false);
+ const ready=async()=>{await page.locator('#ffp-form').waitFor();await page.waitForFunction(()=>{const s=document.querySelector('#ffp-form');return s&&!s.disabled&&s.options.length>1&&document.querySelector('#ffp-app')?.getAttribute('aria-busy')!=='true'});};
  const click=async selector=>{actions++;await page.locator(selector).click()};
  const select=async id=>{actions++;await page.locator('#ffp-form').selectOption(String(id));await page.locator('#ffp-rows input').first().waitFor();await ready()};
  const exportNow=async name=>{await click('#ffp-preview-button');await page.locator('#ffp-preview:not([hidden])').waitFor();await snap(name+'-preview');assert(await page.locator('#ffp-download').isEnabled(),'complete download enabled');const d=page.waitForEvent('download');await click('#ffp-download');await(await d).saveAs(path.join(out,name+'.zip'));await page.locator('#ffp-result:not([hidden])').waitFor();await snap(name+'-result')};
@@ -36,6 +36,6 @@ if(process.env.FFP_TEST_LAB!=='1')throw Error('Disposable only');
  if(await found.count()!==1){const hrefs=await offline.locator('a[href$="/request.html"]').evaluateAll(es=>es.map(e=>({href:e.getAttribute('href'),text:e.textContent})));console.log('Synthetic offline links '+JSON.stringify(hrefs));found=offline.locator('a[href*="Request-'+f.ids[1]+'"][href$="/request.html"]');}
  assert(await found.count()===1,'one actual card link located by case or entry ID');actions++;await found.click();assert((await offline.locator('main').textContent()).includes('CASE-RECENT-B'),'actual correct case card opens');assert(await offline.locator('a[href$=".txt"]').count()>0,'actual attachment link visible');await offline.screenshot({path:path.join(out,'15-offline-card.png'),fullPage:true});end();await offline.close();
  assert(errors.length===0,'no native page exceptions');
- }catch(e){await snap('FAILED-current-page').catch(()=>{});throw e}
+ }catch(e){await snap('FAILED-current-page').catch(()=>{});try{console.log('DOM DIAGNOSTICS '+JSON.stringify(await page.evaluate(()=>({url:location.pathname,app:document.querySelector('#ffp-app')?.getAttribute('aria-busy'),form:document.querySelector('#ffp-form')?.outerHTML,status:document.querySelector('#ffp-status')?.textContent,rows:document.querySelectorAll('#ffp-rows input').length}))));}catch(_){}throw e}
  finally{fs.writeFileSync(path.join(out,'journey-results.json'),JSON.stringify({checks,timings,errors},null,2));await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
