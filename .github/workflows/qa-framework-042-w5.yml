@@ -1,0 +1,68 @@
+name: File Packs 0.4.2 W5 framework probe
+on:
+  push:
+    branches: [qa/file-packs-framework-042-w5]
+    paths: ['.github/workflows/qa-framework-042-w5.yml', 'tests/framework-042-w5.php']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: filepacks
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip, mbstring, curl, dom, xml, fileinfo
+          tools: wp-cli:2.12.0
+          coverage: none
+      - name: Validate downloaded public artifact against pinned source
+        run: |
+          curl --fail --location --silent --show-error https://downloads.wordpress.org/plugin/file-packs-for-forminator.0.4.2.zip -o "$RUNNER_TEMP/public.zip"
+          sha256sum "$RUNNER_TEMP/public.zip"
+          unzip -q "$RUNNER_TEMP/public.zip" -d "$RUNNER_TEMP/public"
+          for path in plugin/file-packs-for-forminator.php plugin/uninstall.php plugin/includes/*.php plugin/assets/*.js plugin/assets/*.css; do
+            cmp "$path" "$RUNNER_TEMP/public/file-packs-for-forminator/${path#plugin/}"
+          done
+          echo "Public 0.4.2 executable sources exactly match pinned checkout"
+      - name: Provision disposable self-contained WordPress network
+        run: |
+          root="$RUNNER_TEMP/wp"
+          mkdir -p "$root"
+          wp --path="$root" core download --version=7.2
+          wp --path="$root" config create --dbname=filepacks --dbuser=root --dbhost=127.0.0.1:3306
+          wp --path="$root" core multisite-install --url=http://example.test --title='Synthetic network' --admin_user=lab --admin_password="$(openssl rand -hex 20)" --admin_email=lab@example.test --skip-email --subdomains=false
+          wp --path="$root" site create --slug=second --title='Synthetic second site' --email=lab@example.test
+          wp --path="$root" --url=http://example.test plugin install forminator --version=1.59.1 --activate
+          wp --path="$root" --url=http://example.test plugin install "$RUNNER_TEMP/public.zip" --activate
+          wp --path="$root" --url=http://example.test/second plugin activate forminator file-packs-for-forminator
+          mkdir -p "$root/wp-content/mu-plugins"
+          printf '%s\n' "<?php add_filter('pre_http_request',static fn()=>new WP_Error('lab','Outbound HTTP disabled'),10,3); add_filter('pre_wp_mail','__return_true');" > "$root/wp-content/mu-plugins/lab-isolation.php"
+          php -v
+          wp --path="$root" --url=http://example.test plugin list --fields=name,status,version
+      - name: Execute synthetic framework probes
+        env:
+          FFP_TEST_LAB: '1'
+        run: |
+          set -o pipefail
+          root="$RUNNER_TEMP/wp"
+          probe="$GITHUB_WORKSPACE/tests/framework-042-w5.php"
+          {
+            FFP_PHASE=seed wp --path="$root" --url=http://example.test eval-file "$probe"
+            FFP_PHASE=seed wp --path="$root" --url=http://example.test/second eval-file "$probe"
+            FFP_PHASE=isolation wp --path="$root" --url=http://example.test/second eval-file "$probe"
+            FFP_PHASE=uninstall wp --path="$root" --url=http://example.test eval-file "$probe"
+          } | tee "$RUNNER_TEMP/w5-results.txt"
+          cat "$RUNNER_TEMP/w5-results.txt" >> "$GITHUB_STEP_SUMMARY"
+          ! grep '^DEFECT ' "$RUNNER_TEMP/w5-results.txt"
