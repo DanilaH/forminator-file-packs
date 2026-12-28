@@ -29,11 +29,15 @@ try {
  if ( 1 !== $state['built'] || 1 !== $state['completed_parts'] ) { throw new RuntimeException( 'Incorrect unattended completion' ); }
  $checks[] = 'Actual container runner builds and commits ZIP without status processing calls';
  $parts = Jobs::parts( $task['id'], 1 );
- if ( 1 !== $parts['rows'][0]['submissions'] ) { throw new RuntimeException( 'Incorrect unattended part' ); }
+ if ( 1 !== $parts['rows'][0]['submissions'] || empty( $state['manifest_available'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $state['batch_id'] ?? '' ) || $state['batch_id'] === $task['id'] || ! preg_match( '/^[a-f0-9]{64}$/D', $parts['rows'][0]['sha256'] ?? '' ) || $parts['rows'][0]['name'] !== 'file-packs-' . $state['batch_id'] . '-part-0001.zip' ) { throw new RuntimeException( 'Incorrect unattended part or batch metadata' ); }
+ $checks[] = 'Unattended ready archive has independent batch ID and verifiable part metadata';
 } finally {
  if ( $task ) {
-  Jobs::command( $task['id'], 'cancel' );
+  $current = Jobs::status( $task['id'] );
+  if ( 'ready' === $current['status'] ) { Jobs::command( $task['id'], 'delete', false, $task['id'] ); }
+  else { Jobs::command( $task['id'], 'cancel' ); }
   for ( $i = 0; $i < 10; ++$i ) { Jobs::run( $task['id'] ); if ( ! is_dir( ForminatorFilePacks\Package::private_root() . '/export-' . $task['id'] ) ) { break; } usleep( 200000 ); }
+  if ( is_dir( ForminatorFilePacks\Package::private_root() . '/export-' . $task['id'] ) ) { throw new RuntimeException( 'Unattended fixture export cleanup incomplete' ); }
  }
  if ( $form && '1' === get_post_meta( $form, '_ffp_staging_fixture', true ) ) {
   $root = dirname( ( new ReflectionClass( 'Forminator_API' ) )->getFileName(), 2 ) . '/';
