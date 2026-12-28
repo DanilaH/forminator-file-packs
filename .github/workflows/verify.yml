@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  FFP_043_EXPECTED_SHA: '__FFP_043_SHA__'
+  FFP_043_EXPECTED_SHA: '9aa1de2862a18c37c699890033ee4a26381d3be8ca261aace74fd9fd5740f441'
 
 concurrency:
   group: file-packs-${{ github.workflow }}-${{ github.ref }}
