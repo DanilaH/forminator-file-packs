@@ -16,6 +16,12 @@ const slug=base+'/wp-admin/tools.php?page=file-packs-for-forminator';
  const data=async(action,inputs={})=>{const r=await post(action,inputs);const j=await r.json();assert(r.ok()&&j.success===true,'Native '+action+' failure: '+r.status());return j.data};
  const reject=async(action,inputs={})=>{const r=await post(action,inputs);let s=false;try{s=(await r.json()).success===true}catch{}check(!r.ok()&&!s&&!/attachment/i.test(r.headers()['content-disposition']||''),'Native '+action+' rejected without data/download')};
  const latest=async()=> (await data('job_latest')).job;
+ const nativeContext=async(link,form,entry=null)=>{
+  const expected=new URL(slug);
+  const matches=url=>url.origin===expected.origin&&url.pathname===expected.pathname&&url.searchParams.get('page')==='file-packs-for-forminator'&&url.searchParams.get('fp_form')===String(form)&&(entry===null?!url.searchParams.has('fp_entry'):url.searchParams.get('fp_entry')===String(entry));
+  try { await Promise.all([page.waitForURL(matches,{waitUntil:'domcontentloaded'}),link.click()]); }
+  catch(error){const actual=new URL(page.url());console.error('NATIVE_CONTEXT_MISMATCH',{sameOrigin:actual.origin===expected.origin,pathMatches:actual.pathname===expected.pathname,pageMatches:actual.searchParams.get('page')==='file-packs-for-forminator',formMatches:actual.searchParams.get('fp_form')===String(form),entryMatches:entry===null?!actual.searchParams.has('fp_entry'):actual.searchParams.get('fp_entry')===String(entry)});throw error;}
+ };
  const entries=(form,page=1,search='',attachments='all')=>data('entries',{form_id:String(form),page:String(page),from:'',to:'',search,attachments});
  const select=async form=>{await id('form').selectOption(String(form));await idle();await id('rows').locator('input').first().waitFor()};
  const allPage=async()=>{await id('all').check();await idle()};
@@ -24,10 +30,10 @@ const slug=base+'/wp-admin/tools.php?page=file-packs-for-forminator';
   await page.goto(base+'/wp-login.php');await page.locator('#user_login').fill(process.env.FFP_TEST_USER||'lab');await page.locator('#user_pass').fill(process.env.FFP_TEST_PASSWORD);await Promise.all([page.waitForURL(/wp-admin/),page.locator('#wp-submit').click()]);
   const sourceNative=base+'/wp-admin/admin.php?page=forminator-entries&form_type=forminator_forms&form_id='+x.form;await page.goto(sourceNative);
   const formNotice=page.locator('a.filepafo-native-form');await formNotice.waitFor();check((await formNotice.getAttribute('href')).includes('fp_form='+x.form),'Actual native Forminator site-only form notice');
-  await formNotice.click();await page.waitForURL('**fp_form='+x.form+'**');await idle();check(await id('form').inputValue()===String(x.form)&&(await id('count').getAttribute('data-count'))==='0','Native form link chooses form without auto export');
+  await nativeContext(formNotice,x.form);await idle();check(await id('form').inputValue()===String(x.form)&&(await id('count').getAttribute('data-count'))==='0','Native form link chooses form without auto export');
   await page.goto(sourceNative);const opening=x.all.at(-1);const nativeRow=page.locator('tr.sui-accordion-item[data-entry-id="'+opening+'"]');await nativeRow.waitFor();await nativeRow.locator('.sui-accordion-open-indicator').click();
   const detail=nativeRow.locator('xpath=following-sibling::tr[1]').locator('a[href*="fp_entry="]');await detail.waitFor();check((await detail.getAttribute('href')).includes('fp_entry='+opening),'Actual upstream detail iterator includes exact entry action');
-  await detail.click();await page.waitForURL('**fp_entry='+opening+'**');await idle();check(await id('form').inputValue()===String(x.form)&&(await id('count').getAttribute('data-count'))==='1'&&await id('rows').locator('input[data-entry="'+opening+'"]').isChecked(),'Native clicked entry context selects exact persisted entry, no export');
+  await nativeContext(detail,x.form,opening);await idle();check(await id('form').inputValue()===String(x.form)&&(await id('count').getAttribute('data-count'))==='1'&&await id('rows').locator('input[data-entry="'+opening+'"]').isChecked(),'Native clicked entry context selects exact persisted entry, no export');
   check(await id('job').isHidden(),'Native link does not start a task');
   await page.goto(slug+'&fp_form='+x.form+'&fp_entry='+x.cross_id);await idle();check(await page.evaluate(()=>FILEPAFO.context.invalid===true)&&await id('preview-button').isDisabled(),'Cross-form native GET hint rejected before selection/action');
   await page.goto(slug);await idle();await select(x.form);

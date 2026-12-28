@@ -13,7 +13,16 @@ out.mkdir(parents=True, exist_ok=True)
 
 
 def wp(*args):
-    return subprocess.run(command + list(args), check=True, capture_output=True, text=True).stdout
+    result = subprocess.run(command + list(args), capture_output=True, text=True)
+    if result.returncode:
+        # Disposable synthetic lab; report bounded native diagnostics without command args.
+        diagnostic = result.stderr[-4000:]
+        for key, value in os.environ.items():
+            if value and len(value) >= 8 and any(s in key.upper() for s in ('PASSWORD', 'TOKEN', 'SECRET', 'KEY')):
+                diagnostic = diagnostic.replace(value, '[redacted]')
+        print('Native WP-CLI stderr:', diagnostic, flush=True)
+        raise RuntimeError(f'Native WP-CLI returned {result.returncode}')
+    return result.stdout
 
 
 wp('eval', "if(file_exists(getenv('FFP_TEST_FIXTURE'))){throw new RuntimeException('Previous staging fixture remains; inspect it before retrying.');}foreach(glob(getenv('FFP_TEST_ARTIFACTS').'/*.zip') as $p){unlink($p);}")
