@@ -219,7 +219,10 @@ final class Jobs {
     }
     $unique[] = $entry;
    }
-   if ( ! isset( $state['expected_count'] ) || ! is_int( $state['expected_count'] ) || $state['total'] + count( $unique ) > $state['expected_count'] ) { throw new \RuntimeException( esc_html__( 'Invalid submission selection.', 'file-packs-for-forminator' ) ); }
+   // Every new committed sequence must contribute at least one previously unseen ID.
+   // Exact replays of a committed sequence returned above; a no-progress new
+   // sequence must not consume disk or advance the frozen checkpoint.
+   if ( ! $unique || ! isset( $state['expected_count'] ) || ! is_int( $state['expected_count'] ) || $state['total'] + count( $unique ) > $state['expected_count'] ) { throw new \RuntimeException( esc_html__( 'Invalid submission selection.', 'file-packs-for-forminator' ) ); }
    self::write( $intent, array( 'hash' => $hash ) );
    foreach ( $unique as $entry ) { self::write( $path . '/seen-' . $entry . '.json', array( 'sequence' => $sequence ) ); }
    self::write( $path . '/ids-' . $sequence . '.json', array( 'ids' => $unique, 'hash' => $hash ) );
