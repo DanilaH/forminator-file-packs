@@ -1,8 +1,7 @@
-name: Verify and build plugin
+name: Published 0.4.2 compatibility expansion
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -22,17 +21,20 @@ jobs:
       matrix:
         include:
           - wordpress: '7.2'
-            php: '8.3'
-            forminator: '1.58.0'
-          - wordpress: '7.1.3'
-            php: '8.3'
-            forminator: '1.58.0'
+            php: '8.4'
+            forminator: '1.59.1'
+          - wordpress: '7.2'
+            php: '8.5'
+            forminator: '1.59.1'
+          - wordpress: '7.2'
+            php: '8.6'
+            forminator: '1.59.1'
           - wordpress: '6.5.5'
             php: '8.2'
-            forminator: '1.58.0'
-          - wordpress: '6.5.5'
-            php: '8.2'
-            forminator: '1.57.1'
+            forminator: '1.59.1'
+          - wordpress: '6.9'
+            php: '8.3'
+            forminator: '1.59.1'
     services:
       database:
         image: mariadb:10.11
@@ -51,7 +53,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: mysqli, zip, mbstring, curl, dom, xml, fileinfo
@@ -72,6 +74,14 @@ jobs:
           python3 tests/test_plugin_check_output.py
           python3 scripts/build.py
           git diff --exit-code -- plugin
+      - name: Replace local build with exact directory ZIP
+        run: |
+          php -v
+          php -r 'if (PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== "${{ matrix.php }}" || preg_match("/dev|alpha|beta|RC/i", PHP_VERSION)) exit(1);'
+          curl -fsSL https://downloads.wordpress.org/plugin/file-packs-for-forminator.0.4.2.zip -o "$RUNNER_TEMP/published-0.4.2.zip"
+          echo "1f5b6a6d8e1a4785f779ad34e4cbae34e2d1f305837c48a010a23211d62bdbd9  $RUNNER_TEMP/published-0.4.2.zip" | sha256sum -c -
+          rm dist/*.zip
+          cp "$RUNNER_TEMP/published-0.4.2.zip" dist/file-packs-for-forminator-0.4.2.zip
       - name: Run real WordPress integration suite
         env:
           FFP_TEST_LAB: '1'
@@ -93,28 +103,3 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  package:
-    name: Tested installable ZIP
-    needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - run: python3 scripts/build.py
-      - name: Check ZIP contents and source bytes
-        run: python3 scripts/check-package.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: installable-plugin
-          path: dist/*.zip
-          if-no-files-found: error
-          retention-days: 14
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: russian-language-pack
-          path: dist/languages/*.zip
-          if-no-files-found: error
-          retention-days: 14
