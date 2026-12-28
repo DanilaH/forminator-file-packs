@@ -37,6 +37,7 @@ jobs:
           wp core install --url="$FFP_TEST_URL" --title='Synthetic repair laboratory' --admin_user=lab --admin_password="$pw" --admin_email=lab@example.invalid --skip-email
           curl -fsSL https://downloads.wordpress.org/plugin/forminator.1.59.1.zip -o "$RUNNER_TEMP/forminator.zip"
           curl -fsSL https://downloads.wordpress.org/plugin/file-packs-for-forminator.0.4.2.zip -o "$RUNNER_TEMP/file-packs-0.4.2.zip"
+          cp "$RUNNER_TEMP/file-packs-0.4.2.zip" "$RUNNER_TEMP/ffp-evidence/published-0.4.2.zip"
           sha256sum "$RUNNER_TEMP/file-packs-0.4.2.zip" | sed 's@ .*/@ @' > "$RUNNER_TEMP/ffp-evidence/published-sha256.txt"
           wp plugin install "$RUNNER_TEMP/forminator.zip" --activate
           wp plugin install "$RUNNER_TEMP/file-packs-0.4.2.zip" --activate
@@ -51,6 +52,9 @@ jobs:
           echo "FFP_TEST_ARTIFACTS=$RUNNER_TEMP/ffp-evidence" >> "$GITHUB_ENV"
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$RUNNER_TEMP/wp" > "$RUNNER_TEMP/ffp-server.log" 2>&1 &
           for i in {1..20}; do curl -fsS "$FFP_TEST_URL/wp-login.php" >/dev/null && break; sleep 1; done
+      - name: Exact published UI source identifiers
+        run: |
+          grep -RhoE 'id="[^"]+"' "$RUNNER_TEMP/wp/wp-content/plugins/file-packs-for-forminator" --include="*.php" | sort -u | head -120 || true
       - name: Install test browser
         run: |
           npm install --prefix "$RUNNER_TEMP/ffp-browser" --no-audit --no-fund playwright@1.51.1
