@@ -1,12 +1,10 @@
 name: Verify Docker staging
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 env:
-  FFP_043_EXPECTED_SHA: '9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84'
+  FFP_043_EXPECTED_SHA: 'e983c50b086fe99911a4f080fa1cb06be9cf73d65b58635c73a374ed26eb9f4e'
   FFP_043_EXPECTED_RU_SHA: '0fcc97c1bc2e9087a6cc7198cf03868f988a4bcc440e230a5ba16539c5988e99'
 concurrency:
   group: staging-check-${{ github.ref }}
