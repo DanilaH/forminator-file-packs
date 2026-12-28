@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  FFP_043_EXPECTED_SHA: '9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84'
+  FFP_043_EXPECTED_RU_SHA: '0fcc97c1bc2e9087a6cc7198cf03868f988a4bcc440e230a5ba16539c5988e99'
 concurrency:
   group: staging-check-${{ github.ref }}
   cancel-in-progress: true
@@ -28,6 +31,8 @@ jobs:
           python3 -m compileall -q scripts tests
           python3 scripts/build.py
           python3 scripts/check-package.py
+          echo "$FFP_043_EXPECTED_SHA  $(find dist -maxdepth 1 -name '*.zip' -type f)" | sha256sum -c -
+          echo "$FFP_043_EXPECTED_RU_SHA  dist/languages/file-packs-for-forminator-ru_RU.zip" | sha256sum -c -
       - name: Install Docker staging and exercise repeat deployment
         env:
           FFP_PLAYWRIGHT_MODULE: ${{ runner.temp }}/ffp-browser/node_modules/playwright
