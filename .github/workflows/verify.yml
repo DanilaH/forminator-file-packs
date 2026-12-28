@@ -81,7 +81,7 @@ jobs:
           curl -fsSL https://downloads.wordpress.org/plugin/file-packs-for-forminator.0.4.2.zip -o "$RUNNER_TEMP/published-0.4.2.zip"
           echo "1f5b6a6d8e1a4785f779ad34e4cbae34e2d1f305837c48a010a23211d62bdbd9  $RUNNER_TEMP/published-0.4.2.zip" | sha256sum -c -
           rm dist/*.zip
-          cp "$RUNNER_TEMP/published-0.4.2.zip" dist/file-packs-for-forminator-0.4.2.zip
+          cp "$RUNNER_TEMP/published-0.4.2.zip" dist/file-packs-for-forminator-0.4.2-dev.zip
       - name: Run real WordPress integration suite
         env:
           FFP_TEST_LAB: '1'
