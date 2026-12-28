@@ -1,6 +1,6 @@
 # File Packs 0.4.3 — exact candidate verification
 
-Status: **unreleased; exact final acceptance passed**. Earlier sections record intermediate candidate gates, not the current result. This branch does not publish to WordPress.org or alter main.
+Status: **unreleased; full exact functional acceptance passed for the original 0.4.3 installer `92634885…`.** This document preserves the original full matrix, including historical failed/in-progress gates, then the verified final result. The later presentation revision changes only the readme member and has separate [current directory candidate evidence](RELEASE_0.4.3_DIRECTORY_CANDIDATE.md). Workflow pins now refer to the new directory candidate, not the historical archive. This branch does not publish to WordPress.org or alter main.
 
 - Source freeze: `0850ef3e05b5f4cf2d7ac6507204772843988ff6` (based on reviewed 0.4.2 source `24f78fbb0379547d972fa1d61a196b88abe2b95a`).
 - Proposed installer: `file-packs-for-forminator-0.4.3-dev.zip`, 59,873 bytes, SHA-256 `9aa1de2862a18c37c699890033ee4a26381d3be8ca261aace74fd9fd5740f441`, exactly eleven entries. Independent local clean builds matched byte-for-byte, package checker, archive CRC and JavaScript syntax passed. PHP lint and native acceptance are separate CI gates.

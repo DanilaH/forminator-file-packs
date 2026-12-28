@@ -1,6 +1,6 @@
 # File Packs 0.4.3 — directory presentation draft (not published)
 
-**Decision pending.** This is an editorial replacement draft, not the shipped plugin readme. Do not publish, merge into main, tag, or represent 0.4.3 as publicly released yet. If accepted, update the actual `plugin/readme.txt` as a separate controlled change, rebuild and record the new installer checksum and appropriate regression evidence before submission. Current verified installer remains SHA-256 `9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84` (source `ff30a7ba`); see [candidate evidence](RELEASE_0.4.3_CANDIDATE.md). Public directory currently serves 0.4.2.
+**Selected presentation; release approval pending.** The owner selected concept A and the ordered gallery. This exact text is used in the separately rebuilt readme-only candidate (source `39c710ac`, installer SHA-256 `e983c50b086fe99911a4f080fa1cb06be9cf73d65b58635c73a374ed26eb9f4e`). The previous full runtime archive `9263488511225754c6642068e0186524781914a4cb00c98ada4c20b0f1f31d84` has identical executable members. See [current exact candidate evidence](RELEASE_0.4.3_DIRECTORY_CANDIDATE.md). The public directory remains on 0.4.2; no publication, main or SVN change.
 
 ## Editorial direction
 

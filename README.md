@@ -2,7 +2,7 @@
 
 A WordPress plugin that exports selected saved Forminator submissions and local attachments into ZIP packages. Includes readable HTML cards, an HTML index, a CSV register, structured JSON and a warnings manifest. Original records and files remain unchanged.
 
-**Status: 0.4.3 verified, unreleased candidate.** The directory release [File Packs for Forminator](https://wordpress.org/plugins/file-packs-for-forminator/) is 0.4.2. The technical slug is `file-packs-for-forminator`. [Exact 0.4.3 acceptance evidence](docs/RELEASE_0.4.3_CANDIDATE.md) records all 13 native cases, package checks, real old-version upgrade gates, focused mobile reachability, and Docker repeat staging for the exact final archive. The candidate has not been submitted or published.
+**Status: 0.4.3 verified, unreleased directory candidate.** The public [WordPress.org release](https://wordpress.org/plugins/file-packs-for-forminator/) remains 0.4.2. The [full functional acceptance evidence](docs/RELEASE_0.4.3_CANDIDATE.md) records all 13 native cases, old-version upgrades, focused mobile reachability and Docker repeat staging on the previously tested archive. The [current directory candidate evidence](docs/RELEASE_0.4.3_DIRECTORY_CANDIDATE.md) records an independently reproduced readme-only installer, byte-identical executable members, modern native integration and official Plugin Check. [Approved presentation assets](docs/publication/assets/README.md) and the [historical changelog](docs/CHANGELOG_THROUGH_0.4.2.md) are retained in the repository. None has been submitted or published.
 
 ## Use
 
