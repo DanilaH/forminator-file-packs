@@ -1,17 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1544" height="500" viewBox="0 0 1544 500">
-<rect width="1544" height="500" fill="#EFF5FB"/>
-<path d="M1080 0H1544V500H1200Z" fill="#DFEEE9"/>
-<g font-family="DejaVu Sans, sans-serif" fill="#153A61">
-<text x="72" y="110" font-size="66" font-weight="bold">File Packs</text>
-<text x="74" y="160" font-size="32">for Forminator</text>
-<text x="74" y="254" font-size="39" font-weight="bold">Submissions and attachments.</text>
-<text x="74" y="309" font-size="39" font-weight="bold">Together.</text>
-<text x="74" y="390" font-size="25" fill="#496579">Organized ZIP exports with HTML, CSV and JSON.</text>
-</g>
-<g transform="translate(1160 112) scale(1.08)"><rect x="0" y="0" width="256" height="256" rx="52" fill="#153A61"/>
-<path d="M44 95V79Q44 65 58 65H103L121 84H199Q212 84 212 98V184Q212 198 198 198H58Q44 198 44 184Z" fill="#6DE1C5"/>
-<rect x="91" y="51" width="80" height="111" rx="10" transform="rotate(10 131 106)" fill="#AEDBCD"/>
-<rect x="72" y="56" width="80" height="111" rx="10" fill="#FFFFFF"/>
-<path d="M89 82H133M89 99H133M89 116H118" stroke="#153A61" stroke-width="7" stroke-linecap="round"/>
-<path d="M38 118Q38 108 48 108H94L111 125H205Q218 125 216 139L208 188Q207 198 196 198H58Q48 198 46 187Z" fill="#4BC9B0"/>
-<path d="M164 151V175M154 166L164 176L174 166" fill="none" stroke="#153A61" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1544" height="500" viewBox="0 0 1544 500"><rect width="1544" height="500" fill="#172C45"/>
+<path d="M1049 0H1544V500H1049Z" fill="#203B59"/>
+<rect x="68" y="53" width="16" height="16" rx="2" fill="#FE6B36"/><text x="100" y="70" fill="#FFF4DA" font-family="Space Grotesk" font-size="27" font-weight="700" letter-spacing="1">FILE PACKS <tspan font-weight="400">FOR FORMINATOR</tspan></text>
+<text x="65" y="207" fill="#FFF4DA" font-family="Space Grotesk" font-size="88" font-weight="700" letter-spacing="-4">Download submissions</text>
+<text x="65" y="305" fill="#FE6B36" font-family="Space Grotesk" font-size="88" font-weight="700" letter-spacing="-4">with their files.</text>
+<text x="71" y="410" fill="#FFF4DA" font-family="DM Sans" font-size="28">One organized ZIP. No more clicking through entries.</text>
+<g transform="translate(1016 18) scale(1.81)"><g stroke="#172C45" stroke-width="6" stroke-linejoin="round"><rect x="71" y="41" width="114" height="148" rx="9" fill="#B8D5D0" transform="rotate(10 128 115)"/><rect x="49" y="44" width="118" height="152" rx="9" fill="#FFF4DA" transform="rotate(-8 108 120)"/><path fill="#FFF4DA" d="M78 35H154L182 63V207H78Q69 207 69 198V44Q69 35 78 35Z"/><path fill="#B8D5D0" d="M154 35V63H182Z"/><path d="M91 85H151M91 105H139" stroke-linecap="round" stroke-width="8"/><rect x="49" y="125" width="149" height="47" rx="6" fill="#FE6B36"/><path d="M124 134V163" stroke-width="5" stroke-dasharray="3 5" stroke-linecap="round"/><rect x="117" y="135" width="15" height="17" rx="3" fill="#172C45" stroke="none"/><path d="M121 150L119 161H130L128 150" fill="#172C45" stroke="none"/></g></g></svg>
