@@ -39,7 +39,7 @@ Original forms, submissions and uploaded files stay unchanged. The plugin copies
 
 Select all submissions in the applied period, or select more than 100 submissions, to create a saved export task. Progress is kept on your site, and large exports are split into independent ZIP files. Each part includes its own index, cards, CSV register and JSON data. New saved exports in 0.4.3 use a common non-secret batch identifier and sequential ZIP filenames; the index and JSON identify the part and the selected period. Counts, warnings and CSV columns are specific to each part, not the whole export.
 
-You can return to a large task, download ready parts again within their retention period, or cancel the task and delete its temporary export files. Download the final batch summary once the task is ready. It records the actual totals for that task and identifies the parts. For exceptionally large tasks the summary may contain a bounded list; use the paginated ready-parts list to retrieve every part. Do not merge extracted parts by overwriting files with the same names. A batch identifier does not grant download access. Background processing uses WordPress cron and may depend on site visits. Keeping the export page open also advances the task.
+You can return to a large task, cancel an unfinished task, or download ready parts again within their retention period. To start another saved task, first explicitly delete the ready task's temporary files after saving the parts you need, or wait for expiry and cleanup. This does not delete downloaded copies. Download the final batch summary once the task is ready. It records the actual totals for that task and identifies the parts. For exceptionally large tasks the summary may contain a bounded list; use the paginated ready-parts list to retrieve every part. Do not merge extracted parts by overwriting files with the same names. A batch identifier does not grant download access. Background processing uses WordPress cron and may depend on site visits. Keeping the export page open also advances the task.
 
 = Missing files are explained =
 
@@ -81,6 +81,10 @@ If the plugin reports unavailable private storage, ask your hosting administrato
 
 Downloading a selected set of saved submissions with their attachments for offline review or handover. For example, you can collect application documents or enquiry uploads without opening every submission and downloading each file separately.
 
+= How can I find a submission? =
+
+Choose the form and apply the date scope first. Search an exact submission ID directly within that scope. Full-text and attachment-reference filtering checks at most 500 candidate submissions and has a time limit. If asked to narrow the scope, reduce the date range and retry; this is not an empty result.
+
 = Does it change my forms, submissions or uploaded files? =
 
 No. Grouping and filename changes apply only inside the exported archive. Cancelling an export or deleting its archives does not delete the original Forminator data.
@@ -99,7 +103,7 @@ No. Extract the ZIP and open index.html in a browser. The exported HTML pages do
 
 = How many submissions can I export? =
 
-Saved large-export tasks have no fixed total submission-count ceiling. They create independent parts, each bounded by 1000 submissions, 500 attachments, 100 MiB of attachment bytes and 1 MiB of field data. Available disk space, hosting resources and the task lifetime still limit an export.
+Manual saved selections have an expected-count limit of 1,000,000 submissions. Explicit all-period saved tasks have no fixed total submission-count ceiling. Both are resource- and time-bounded and create independent parts, each bounded by 1000 submissions, 500 attachments, 100 MiB of attachment bytes and 1 MiB of field data. Available disk space, hosting resources and the task lifetime still limit an export.
 
 The quick route accepts up to 100 submissions, 500 attachments, 100 MiB of attachments and 8 MiB of field data per package. A submission that exceeds a large-part boundary may be exported alone through the quick route if it fits those limits. Submissions exceeding the quick-route limits cannot be exported in this version.
 
@@ -109,7 +113,7 @@ For saved large tasks, yes: progress is saved on the site. Background progress d
 
 = How long are archives available? =
 
-Ready large-export parts are available for repeated authorized downloads for 24 hours after completion. Unfinished tasks expire 24 hours after creation. A ready archive from an older version may lack the new batch metadata; download it before starting a replacement. Expiry blocks access; physical cleanup takes place when WordPress cron or a later cleanup pass runs. Temporary storage may also be cleared by your host. After expiry or loss of temporary files, create a new export. Files already downloaded to your computer are unaffected.
+Ready large-export parts are available for repeated authorized downloads for 24 hours after completion. Unfinished tasks expire 24 hours after creation. Ready 0.4.2 archives retain their original bytes, names and 24-hour expiry when upgraded; they do not receive new batch metadata. Unfinished old-version tasks require a new selection. Download archives you need before explicitly deleting a ready task or starting a replacement after expiry. Expiry blocks access; physical cleanup takes place when WordPress cron or a later cleanup pass runs. Temporary storage may also be cleared by your host. After expiry or loss of temporary files, create a new export. Files already downloaded to your computer are unaffected.
 
 = What happens if an attachment is missing? =
 
@@ -163,7 +167,7 @@ Open an issue at https://github.com/DanilaH/forminator-file-packs/issues with yo
 
 = 0.4.0 =
 * Saved large-export tasks, explicit all-period selection, recoverable progress, bounded independent ZIP parts, authorized repeated downloads and task cancellation/expiry.
-* No fixed total submission-count ceiling for large tasks. Hosting and per-part resource constraints remain.
+* At this release, no fixed total submission-count ceiling for large tasks; hosting and per-part resource constraints remain. See the current FAQ for 0.4.3 manual-selection bounds.
 
 = 0.3.5 =
 * Simplified selection, compact confirmation and clearer download instructions.
