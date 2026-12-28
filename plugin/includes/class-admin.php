@@ -281,6 +281,7 @@ final class Admin {
    $form_id = self::id( isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? sanitize_text_field( wp_unslash( $_POST['form_id'] ) ) : '' );
    if ( 'entries' === $action ) {
     $page = self::id( isset( $_POST['page'] ) && is_string( $_POST['page'] ) ? sanitize_text_field( wp_unslash( $_POST['page'] ) ) : '1' ); if ( $page > 1000000 ) { throw new \RuntimeException( esc_html__( 'Invalid page.', 'file-packs-for-forminator' ) ); }
+    if ( ( isset( $_POST['from'] ) && ! is_string( $_POST['from'] ) ) || ( isset( $_POST['to'] ) && ! is_string( $_POST['to'] ) ) || ( isset( $_POST['period'] ) && ! is_string( $_POST['period'] ) ) ) { throw new \RuntimeException( esc_html__( 'Enter valid dates.', 'file-packs-for-forminator' ) ); }
     $from = isset( $_POST['from'] ) && is_string( $_POST['from'] ) ? sanitize_text_field( wp_unslash( $_POST['from'] ) ) : '';
     $to = isset( $_POST['to'] ) && is_string( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
     $period = isset( $_POST['period'] ) && is_string( $_POST['period'] ) ? sanitize_text_field( wp_unslash( $_POST['period'] ) ) : '';
@@ -336,6 +337,7 @@ final class Admin {
   if ( 'job_create' === $action ) {
    $form = self::id( isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? sanitize_text_field( wp_unslash( $_POST['form_id'] ) ) : '' );
    $mode = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_text_field( wp_unslash( $_POST['mode'] ) ) : '';
+   if ( ( isset( $_POST['from'] ) && ! is_string( $_POST['from'] ) ) || ( isset( $_POST['to'] ) && ! is_string( $_POST['to'] ) ) ) { throw new \RuntimeException( esc_html__( 'Enter valid dates.', 'file-packs-for-forminator' ) ); }
    $from = isset( $_POST['from'] ) && is_string( $_POST['from'] ) ? sanitize_text_field( wp_unslash( $_POST['from'] ) ) : '';
    $to = isset( $_POST['to'] ) && is_string( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
    if ( isset( $_POST['expected_count'] ) && ! is_string( $_POST['expected_count'] ) ) { throw new \RuntimeException( esc_html__( 'Invalid selection count.', 'file-packs-for-forminator' ) ); }
