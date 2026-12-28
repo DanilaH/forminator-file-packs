@@ -1,0 +1,64 @@
+name: File Packs 0.4.2 novice journey (disposable)
+on:
+  push:
+    branches: ['qa/file-packs-novice-042-20261228']
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FFP_TEST_LAB: '1'
+      FFP_TEST_URL: http://127.0.0.1:8080
+      FFP_TEST_USER: lab
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare disposable WordPress and exact published packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq php-cli php-mysql php-zip php-xml php-mbstring php-curl php-gd
+          sudo systemctl start mysql
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE ffp_novice; CREATE USER 'ffp_lab'@'localhost' IDENTIFIED BY 'ffp_lab_synthetic'; GRANT ALL ON ffp_novice.* TO 'ffp_lab'@'localhost';"
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          mkdir -p "$RUNNER_TEMP/wp" "$RUNNER_TEMP/ffp-private" "$RUNNER_TEMP/ffp-evidence"
+          chmod 700 "$RUNNER_TEMP/ffp-private"
+          wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wp" "$@"; }
+          wp core download --version=7.2
+          wp config create --dbname=ffp_novice --dbuser=ffp_lab --dbpass=ffp_lab_synthetic --dbhost=localhost --skip-check
+          wp config set FFP_PRIVATE_TEMP_DIR "$RUNNER_TEMP/ffp-private"
+          pw=$(openssl rand -hex 18)
+          echo "::add-mask::$pw"
+          echo "FFP_TEST_PASSWORD=$pw" >> "$GITHUB_ENV"
+          wp core install --url="$FFP_TEST_URL" --title='Synthetic repair laboratory' --admin_user=lab --admin_password="$pw" --admin_email=lab@example.invalid --skip-email
+          curl -fsSL https://downloads.wordpress.org/plugin/forminator.1.59.1.zip -o "$RUNNER_TEMP/forminator.zip"
+          curl -fsSL https://downloads.wordpress.org/plugin/file-packs-for-forminator.0.4.2.zip -o "$RUNNER_TEMP/file-packs-0.4.2.zip"
+          sha256sum "$RUNNER_TEMP/file-packs-0.4.2.zip" | sed 's@ .*/@ @' > "$RUNNER_TEMP/ffp-evidence/published-sha256.txt"
+          wp plugin install "$RUNNER_TEMP/forminator.zip" --activate
+          wp plugin install "$RUNNER_TEMP/file-packs-0.4.2.zip" --activate
+          test "$(wp plugin get file-packs-for-forminator --field=version)" = 0.4.2
+          wp plugin list --fields=name,status,version --format=json > "$RUNNER_TEMP/ffp-evidence/versions.json"
+          wp core version > "$RUNNER_TEMP/ffp-evidence/wp-version.txt"
+          wp option update timezone_string UTC
+          FFP_TEST_FIXTURE="$RUNNER_TEMP/ffp-fixture.json" wp eval-file tests/novice-042-seed.php
+          echo "FFP_TEST_FIXTURE=$RUNNER_TEMP/ffp-fixture.json" >> "$GITHUB_ENV"
+          echo "FFP_TEST_ARTIFACTS=$RUNNER_TEMP/ffp-evidence" >> "$GITHUB_ENV"
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$RUNNER_TEMP/wp" > "$RUNNER_TEMP/ffp-server.log" 2>&1 &
+          for i in {1..20}; do curl -fsS "$FFP_TEST_URL/wp-login.php" >/dev/null && break; sleep 1; done
+      - name: Install test browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ffp-browser" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/ffp-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "FFP_PLAYWRIGHT_MODULE=$RUNNER_TEMP/ffp-browser/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Walk through actual native user tasks
+        run: node tests/novice-042-browser.cjs
+      - name: Save synthetic native evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: file-packs-042-novice-evidence
+          path: ${{ runner.temp }}/ffp-evidence/
+          retention-days: 7
+          if-no-files-found: warn
