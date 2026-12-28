@@ -3,6 +3,8 @@ import csv, hashlib, io, json, os, re, sys
 from pathlib import Path
 from zipfile import ZipFile
 assert os.environ.get('FFP_TEST_LAB') == '1'
+# Actual multipart fixture deliberately stores a 600 KiB field; keep parser bounded.
+csv.field_size_limit(2 * 1024 * 1024)
 f=json.loads(Path(sys.argv[1]).read_text()); m=json.loads(Path(f['manifestPath']).read_text()); batch=f['batch']; listed=m['parts']; received=f['savedParts']
 assert m['schema_version']==1 and m['part_list_complete'] is True and m['part_count']==len(listed)==len(received)>=3
 assert m['part_name_pattern']==f'file-packs-{batch}-part-{{number, at least four digits}}.zip'
