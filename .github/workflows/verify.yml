@@ -10,6 +10,7 @@ permissions:
 
 env:
   FFP_043_EXPECTED_SHA: '9aa1de2862a18c37c699890033ee4a26381d3be8ca261aace74fd9fd5740f441'
+  FFP_043_EXPECTED_RU_SHA: '0fcc97c1bc2e9087a6cc7198cf03868f988a4bcc440e230a5ba16539c5988e99'
 
 concurrency:
   group: file-packs-${{ github.workflow }}-${{ github.ref }}
@@ -98,6 +99,7 @@ jobs:
           git diff --exit-code -- plugin
           python3 scripts/check-package.py
           echo "$FFP_043_EXPECTED_SHA  $(find dist -maxdepth 1 -name '*.zip' -type f)" | sha256sum -c -
+          echo "$FFP_043_EXPECTED_RU_SHA  dist/languages/file-packs-for-forminator-ru_RU.zip" | sha256sum -c -
       - name: Run real WordPress integration suite
         env:
           FFP_TEST_LAB: '1'
@@ -156,7 +158,11 @@ jobs:
           coverage: none
         env:
           fail-fast: 'true'
-      - run: python3 scripts/build.py && python3 scripts/check-package.py
+      - run: |
+          python3 scripts/build.py
+          python3 scripts/check-package.py
+          echo "$FFP_043_EXPECTED_SHA  $(find dist -maxdepth 1 -name '*.zip' -type f)" | sha256sum -c -
+          echo "$FFP_043_EXPECTED_RU_SHA  dist/languages/file-packs-for-forminator-ru_RU.zip" | sha256sum -c -
       - name: Actual network install/uninstall with page size one
         env:
           FFP_TEST_LAB: '1'
@@ -185,6 +191,7 @@ jobs:
         run: |
           python3 scripts/check-package.py
           echo "$FFP_043_EXPECTED_SHA  $(find dist -maxdepth 1 -name '*.zip' -type f)" | sha256sum -c -
+          echo "$FFP_043_EXPECTED_RU_SHA  dist/languages/file-packs-for-forminator-ru_RU.zip" | sha256sum -c -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: installable-plugin

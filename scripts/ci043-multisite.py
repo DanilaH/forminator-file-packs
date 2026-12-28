@@ -8,7 +8,13 @@ env={**os.environ,'FFP_TEST_LAB':'1','FFP_TEST_ARTIFACTS':str(out)}
 wp=['wp','--path='+str(root)];sites=['http://ffp043.test','http://ffp043.test/branch'];checks=[]
 def run(args, **kw):return subprocess.run(args,cwd=repo,env=env,check=True,**kw)
 def runwp(*args,site=None,**kw):return run(wp+(['--url='+site] if site else [])+list(args),**kw)
-def output(*args,site=None):return runwp(*args,site=site,capture_output=True,text=True).stdout.strip()
+def output(*args,site=None):
+    try:return runwp(*args,site=site,capture_output=True,text=True).stdout.strip()
+    except subprocess.CalledProcessError as e:
+        msg=(e.stderr or '').strip()
+        for a in args:
+            if a.startswith('--user_pass='):msg=msg.replace(a.split('=',1)[1],'[redacted]')
+        print('Native WP-CLI failure: '+msg,flush=True);raise
 def phase(site,mode,fixture,other=None,admin=None):
     e={**env,'FFP_043_PHASE':mode,'FFP_043_SITE_FIXTURE':str(fixture)}
     if other:e['FFP_043_OTHER_SITE_FIXTURE']=str(other)
@@ -35,7 +41,7 @@ try:
     admins=[];fixtures=[lab/'site0.json',lab/'site1.json']
     for i,site in enumerate(sites):
         p=secrets.token_urlsafe(32);print('::add-mask::'+p,flush=True)
-        admin=int(output('user','create',f'p43-admin-{i}',f'p43-{i}@example.test','--role=administrator','--user_pass='+p,'--porcelain',site=site));admins.append(admin)
+        admin=int(output('user','create',f'p43admin{i}',f'p43-{i}@example.test','--role=administrator','--user_pass='+p,'--porcelain',site=site));admins.append(admin)
         phase(site,'seed',fixtures[i],admin=admin)
     assert admins[0]!=admins[1]
     for i,site in enumerate(sites):phase(site,'isolation',fixtures[i],fixtures[1-i])
