@@ -90,7 +90,11 @@ if ($phase==='seed') {
     verify(!get_user_meta(1,'_filepafo_export_'.$blog,true),'network uninstall removes own pointer blog '.$blog);
     verify(!wp_next_scheduled('filepafo_export_step',[$f['job']]),'network uninstall clears exact job callback blog '.$blog);
     verify(!wp_next_scheduled('filepafo_export_gc'),'network uninstall clears GC callback blog '.$blog);
-    verify(Adapter::entry($f['form'],$f['entry'])->entry_id==$f['entry'],'network uninstall preserves Forminator source blog '.$blog);
     restore_current_blog();
   }
+} elseif ($phase==='postuninstall') {
+  $all=json_decode(file_get_contents($lab),true);
+  $f=$all[(string)get_current_blog_id()];
+  verify(Adapter::entry($f['form'],$f['entry'])->entry_id==$f['entry'],'fresh blog context after cleanup preserves Forminator source blog '.get_current_blog_id());
+  verify(!is_file(statefile($f['job'])),'fresh blog context old export remains absent');
 } else throw new RuntimeException('unknown phase');
