@@ -29,6 +29,8 @@ jobs:
           wp core download --version=7.2
           wp config create --dbname=ffp_novice --dbuser=ffp_lab --dbpass=ffp_lab_synthetic --dbhost=localhost --skip-check
           wp config set FFP_PRIVATE_TEMP_DIR "$RUNNER_TEMP/ffp-private"
+          wp config set WP_HOME "$FFP_TEST_URL"
+          wp config set WP_SITEURL "$FFP_TEST_URL"
           pw=$(openssl rand -hex 18)
           echo "::add-mask::$pw"
           echo "FFP_TEST_PASSWORD=$pw" >> "$GITHUB_ENV"
@@ -39,6 +41,8 @@ jobs:
           wp plugin install "$RUNNER_TEMP/forminator.zip" --activate
           wp plugin install "$RUNNER_TEMP/file-packs-0.4.2.zip" --activate
           test "$(wp plugin get file-packs-for-forminator --field=version)" = 0.4.2
+          wp option update home "$FFP_TEST_URL"
+          wp option update siteurl "$FFP_TEST_URL"
           wp plugin list --fields=name,status,version --format=json > "$RUNNER_TEMP/ffp-evidence/versions.json"
           wp core version > "$RUNNER_TEMP/ffp-evidence/wp-version.txt"
           wp option update timezone_string UTC
