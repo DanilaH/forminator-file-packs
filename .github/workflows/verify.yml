@@ -69,6 +69,29 @@ jobs:
           PY
           git diff -- plugin
           git diff --name-only -- plugin | diff -u <(printf '%s\n' plugin/file-packs-for-forminator.php plugin/readme.txt) -
+      - name: Adapt test expectation for historical incompatible package
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('tests/lifecycle.py')
+          s = p.read_text()
+          old = "previous=os.environ.get('FFP_PREVIOUS_ZIP')\n"
+          assert s.count(old)==1
+          extra = """if previous:
+           # Exact historical beta requires PHP 8.2; test native refusal on PHP 8.1.
+           with zipfile.ZipFile(previous) as history:
+            main, = [n for n in history.namelist() if n==n.split('/')[0]+'/'+n.split('/')[0]+'.php']
+            assert b'Requires PHP: 8.2' in history.read(main)
+           rejected=subprocess.run(wp+['plugin','install',str(previous),'--force','--activate'],cwd=repo,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+           print(rejected.stdout,flush=True)
+           check(rejected.returncode!=0 and 'requires 8.2' in rejected.stdout,'native installer refuses exact historical PHP8.2-only beta')
+           check(run(wp+['plugin','get','file-packs-for-forminator','--field=status'],stdout=subprocess.PIPE,text=True).stdout.strip()=='active','current PHP8.1 candidate stays active after incompatible install refusal')
+           check(before==source(),'source intact after historical incompatible install refusal')
+           previous=None
+          """
+          p.write_text(s.replace(old, old+extra))
+          PY
+          git diff -- tests/lifecycle.py
       - name: Lint and build experimental ZIP
         run: |
           find plugin tests -name '*.php' -print0 | xargs -0 -n1 php -l
