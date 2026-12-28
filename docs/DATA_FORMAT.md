@@ -9,9 +9,11 @@ Every export ZIP includes UTF-8 `data.json` without BOM, alongside CSV, HTML and
 | `generated_at` | UTC ISO 8601 generation time. |
 | `timezone` | Site time zone name or UTC offset, applying to submission dates. |
 | `form` | Source form `id` and `title`. |
-| `status` | Stable `complete` or `incomplete`, based on final warnings. |
+| `status` | Stable `complete` or `incomplete`, based on final warnings for this archive, not a multipart task status. |
 | `submission_count`, `attachment_count`, `attachment_bytes` | Actual included totals; attachment bytes exclude HTML/CSV/JSON overhead. |
 | `warnings` | Final entry/field/reason warnings, consistent with `warnings.json`. Reasons are localized. |
+| `omission_warning_count` | Actual number of final warning records in this ZIP; not a count of missing references when a malformed upload warning may represent multiple references. Added in 0.4.3. |
+| `batch` | Present for newly created saved-task parts in 0.4.3; absent for quick exports and old archives. |
 | `submissions` | List in numeric entry-ID order. |
 
 Each submission contains `id`, site-local SQL `created_at`, relative HTML `card`, `fields`, `attachments`, and `warnings`.
@@ -23,3 +25,9 @@ Each submission contains `id`, site-local SQL `created_at`, relative HTML `card`
 JSON is written after source revalidation, so a file omitted after preview has no dangling JSON reference and changes the final status/counts/warnings. Invalid JSON encoding or a checked short metadata write aborts the entire ZIP even with partial consent. Encoding is streamed one field at a time into private temporary storage, with conservative memory/time checks. The exporter never evaluates JSON values; downstream tools should treat them as data.
 
 For non-upload field values, JSON preserves user data rather than escaping it as HTML or altering it for spreadsheet formula protection. HTML cards still escape all text. No absolute operational file references are serialized.
+
+## Saved-task batch metadata (0.4.3 additive schema 1)
+
+`batch` is an object: `id` is an independently generated public 32-character lowercase hex identifier, `created_at` a stable UTC ISO 8601 timestamp, `selection` is `all` or `manual`, `period` is `{from,to}` with site-local YYYY-MM-DD bounds or null for no bound, and `part_number` is a positive 1-based integer. Names follow `file-packs-{id}-part-{number}.zip` (minimum four digits). No private task ID, authorization token, nonce, server path or recipient credentials belong in this object or filename. The batch ID is not a download credential.
+
+`generated_at` is the creation time of the individual archive, unlike stable `batch.created_at`. The existing top-level counts/status/warnings and submission list describe only that part. Each part has the fields present in its own submissions, so register.csv headers may differ; never concatenate by position without checking columns. Keep extracted part folders separate. The final summary is downloaded separately only after the task is ready; older archives are not rewritten to add new metadata or final count information.

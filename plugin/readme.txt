@@ -3,9 +3,9 @@ Contributors: danilah
 Tags: forminator, submissions, attachments, export
 Requires at least: 6.5
 Tested up to: 7.2
-Requires PHP: 8.2
+Requires PHP: 8.1
 Requires Plugins: forminator
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,13 +37,13 @@ Original forms, submissions and uploaded files stay unchanged. The plugin copies
 
 = Large exports =
 
-Select all submissions in the applied period, or select more than 100 submissions, to create a saved export task. Progress is kept on your site, and large exports are split into independent ZIP files. Each part includes its own index, cards, CSV register and JSON data.
+Select all submissions in the applied period, or select more than 100 submissions, to create a saved export task. Progress is kept on your site, and large exports are split into independent ZIP files. Each part includes its own index, cards, CSV register and JSON data. New saved exports in 0.4.3 use a common non-secret batch identifier and sequential ZIP filenames; the index and JSON identify the part and the selected period. Counts, warnings and CSV columns are specific to each part, not the whole export.
 
-You can return to a large task, download ready parts again within their retention period, or cancel the task and delete its temporary export files. Background processing uses WordPress cron and may depend on site visits. Keeping the export page open also advances the task.
+You can return to a large task, download ready parts again within their retention period, or cancel the task and delete its temporary export files. Download the final batch summary once the task is ready. It records the actual totals for that task and identifies the parts. For exceptionally large tasks the summary may contain a bounded list; use the paginated ready-parts list to retrieve every part. Do not merge extracted parts by overwriting files with the same names. A batch identifier does not grant download access. Background processing uses WordPress cron and may depend on site visits. Keeping the export page open also advances the task.
 
 = Missing files are explained =
 
-Files that are missing, unsupported or stored remotely are reported during checking. An incomplete export requires your explicit acceptance. Ready archives with omissions are clearly labelled, and their HTML pages, CSV and JSON also record the warnings.
+The submission list distinguishes saved attachment references from verified available attachments. Files that are missing, unsupported or stored remotely are reported during checking. An incomplete export requires your explicit acceptance. Ready archives with omissions are clearly labelled, and their HTML pages, CSV and JSON also record the warnings.
 
 = Local processing =
 
@@ -51,27 +51,27 @@ No external export service, account, telemetry or cloud connection is required. 
 
 = Requirements and current scope =
 
-* WordPress 6.5 or later and PHP 8.2 or later.
+* WordPress 6.5 or later and PHP 8.1 or later, subject to the tested release matrix.
 * Forminator installed and active.
 * PHP ZIP support and writable private temporary storage outside public web directories.
 * Locally stored Forminator attachments. Remote or offloaded files are not fetched.
 
 Single and multiple uploads, AJAX multiple uploads, Media Library uploads and six repeater upload configurations have been tested on Forminator 1.58.0. Executable and active-content file types, including HTML, SVG and scripts, are excluded with warnings.
 
-This is a development release. WordPress.org submission and approval are pending. File Packs for Forminator is an independent project and is not affiliated with or endorsed by WPMU DEV.
+File Packs for Forminator is an independent project and is not affiliated with or endorsed by WPMU DEV. The public WordPress.org version may be older than the development repository; check the directory for the available release.
 
 Source code, documentation and bug reports: https://github.com/DanilaH/forminator-file-packs
 
 == Installation ==
 
 1. Install and activate Forminator.
-2. Upload the File Packs for Forminator ZIP through Plugins > Add New > Upload Plugin, then activate it.
+2. In Plugins > Add New, search for File Packs for Forminator and install the available directory release, or upload the approved release ZIP through Upload Plugin, then activate it.
 3. Click Open export in the plugin list, or go to Tools > Export Forminator submissions.
 4. Choose a form, set an optional period and select submissions. Click Check and download.
-5. Review the contents and any warnings. Download the ZIP, or start the large export and download each ready part.
+5. Review the contents and any warnings. Download the ZIP, or start the large export, download each ready part and keep its final batch summary.
 6. Extract each ZIP and open index.html to view the submissions and attachments.
 
-If replacing an earlier beta, download any ready archives you still need, then deactivate and delete that beta before installing this ZIP. Original Forminator forms, submissions and attachments are not exporter-owned data.
+Before updating, download any ready archives you still need; older unfinished tasks may require a new selection after an upgrade. If replacing an earlier beta with a different plugin folder, download ready archives, deactivate and delete that beta, then install the approved ZIP. Original Forminator forms, submissions and attachments are not exporter-owned data.
 
 If the plugin reports unavailable private storage, ask your hosting administrator to provide a writable directory outside public web directories. The default is the system temporary directory. A private path can be configured with FILEPAFO_PRIVATE_TEMP_DIR in wp-config.php. PHP mbstring is not required.
 
@@ -91,7 +91,7 @@ index.html, register.csv, data.json, warnings.json and one folder per submission
 
 = Can I open the exported data in Excel? =
 
-You can open register.csv in Excel or another spreadsheet application. There is no native XLSX export. data.json is intended for automated processing; HTML pages provide the readable view.
+You can open register.csv in Excel or another spreadsheet application. CSV headers are generated from fields present in the particular part and can differ between parts. Do not concatenate CSVs without checking and aligning columns first. There is no native XLSX export. data.json is intended for automated processing; HTML pages provide the readable view.
 
 = Do I need WordPress to view the downloaded files? =
 
@@ -109,7 +109,7 @@ For saved large tasks, yes: progress is saved on the site. Background progress d
 
 = How long are archives available? =
 
-Ready large-export parts are available for repeated authorized downloads for 24 hours after completion. Unfinished tasks expire 24 hours after creation. Temporary storage may also be cleared by your host. After expiry or loss of temporary files, create a new export. Files already downloaded to your computer are unaffected.
+Ready large-export parts are available for repeated authorized downloads for 24 hours after completion. Unfinished tasks expire 24 hours after creation. A ready archive from an older version may lack the new batch metadata; download it before starting a replacement. Expiry blocks access; physical cleanup takes place when WordPress cron or a later cleanup pass runs. Temporary storage may also be cleared by your host. After expiry or loss of temporary files, create a new export. Files already downloaded to your computer are unaffected.
 
 = What happens if an attachment is missing? =
 
@@ -121,7 +121,7 @@ No. This version exports verified local attachments only. It does not fetch file
 
 = Who can export submissions? =
 
-Access follows Forminator's submissions-page permissions. Saved tasks and their downloads are also restricted to the account that created them. An export may stop if that account loses access.
+Access follows Forminator's submissions-page permissions. Saved tasks and their downloads are also restricted to the account and site that created them. A batch ID is only for grouping downloaded parts; it is not an authorization token. An export may stop if that account loses access.
 
 = Are my submission data sent to another service? =
 
@@ -137,7 +137,7 @@ No. It provides no import or restore operation and does not export a complete Fo
 
 = How do I report a problem? =
 
-Open an issue at https://github.com/DanilaH/forminator-file-packs/issues with your WordPress, PHP, Forminator and File Packs versions, the error message and steps to reproduce it. Use synthetic examples. Do not upload real submissions, private attachments, credentials or exported archives containing personal data.
+Open an issue at https://github.com/DanilaH/forminator-file-packs/issues with your WordPress, PHP, Forminator and File Packs versions, the error message and steps to reproduce it. Use synthetic examples. Do not upload real submissions, private attachments, credentials, authorization URLs/nonces, server paths or exported archives containing personal data. Use a synthetic form and note whether the problem is quick export or a saved task. For multisite, include whether the plugin is network-activated or site-activated, not private site URLs.
 
 == Screenshots ==
 
@@ -148,6 +148,11 @@ Open an issue at https://github.com/DanilaH/forminator-file-packs/issues with yo
 5. View each submission's details and attachments together in its own folder.
 
 == Changelog ==
+
+= 0.4.3 =
+* Identify saved export parts with a stable non-secret batch ID, sequential filenames and per-part offline metadata; provide a final summary after completion.
+* Distinguish saved attachment references from verified available files, with clearer review and download recovery guidance.
+* Clarify installation, upgrade, private storage retention and support instructions.
 
 = 0.4.2 =
 * Use a unique prefix for WordPress hooks, admin requests and exporter-owned identifiers. The plugin slug and text domain are unchanged.

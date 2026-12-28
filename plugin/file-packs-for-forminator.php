@@ -2,9 +2,9 @@
 /**
  * Plugin Name: File Packs for Forminator
  * Description: Preview and export Forminator submissions and local attachments as organized ZIP packages.
- * Version: 0.4.2
+ * Version: 0.4.3
  * Requires at least: 6.5
- * Requires PHP: 8.2
+ * Requires PHP: 8.1
  * Requires Plugins: forminator
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -14,7 +14,7 @@
  */
 namespace ForminatorFilePacks;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 const MAX_ENTRIES = 100;
 const MAX_FILES = 500;
 const MAX_BYTES = 104857600;

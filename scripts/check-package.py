@@ -1,5 +1,6 @@
 """Check the installable ZIP, release metadata and bundled source/license boundaries."""
 import re
+import stat
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -43,6 +44,7 @@ assert packages[0].name == slug+'-'+version+'-dev.zip'
 with ZipFile(packages[0]) as archive:
     assert len(archive.namelist()) == len(expected) and set(archive.namelist()) == set(expected)
     assert archive.testzip() is None
+    assert all(i.date_time == (1980, 1, 1, 0, 0, 0) and i.create_system == 3 and (i.external_attr >> 16) == (stat.S_IFREG | 0o644) for i in archive.infolist()), 'Reproducible ZIP metadata'
     assert all(archive.read(name) == value for name, value in expected.items())
 print('PASS ZIP CRC, exact source bytes, version/requirements/domain/readme metadata and license')
 

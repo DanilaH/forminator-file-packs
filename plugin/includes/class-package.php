@@ -10,6 +10,7 @@ final class Package {
 	private $archive;
 	private $deadline;
 	private $reserve = '';
+	private $batch = array();
 	public $plan;
 	/** Probe only this plugin's private storage; never include host paths in the result. */
  public static function readiness() {
@@ -53,8 +54,43 @@ final class Package {
 		}
 		return $root;
 	}
-	public function __construct( $plan, $allow_partial = false, $task_id = '' ) {
+	/** Validate only the generated, non-secret public batch metadata. */
+	private static function checked_batch( array $batch ) {
+		$keys = array_keys( $batch );
+		sort( $keys, SORT_STRING );
+		if ( $keys !== array( 'batch_id', 'created_at', 'from', 'part_number', 'selection', 'to' )
+			|| ! is_string( $batch['batch_id'] ) || ! preg_match( '/^[a-f0-9]{32}$/D', $batch['batch_id'] )
+			|| ! is_string( $batch['created_at'] ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/D', $batch['created_at'] )
+			|| ! is_int( $batch['part_number'] ) || $batch['part_number'] < 1
+			|| ! in_array( $batch['selection'], array( 'all', 'manual' ), true ) ) {
+			throw new StorageException( esc_html__( 'Invalid export batch metadata.', 'file-packs-for-forminator' ) );
+		}
+		$created = \DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i:sP', $batch['created_at'] );
+		if ( ! $created || $created->format( 'Y-m-d\TH:i:sP' ) !== $batch['created_at'] ) {
+			throw new StorageException( esc_html__( 'Invalid export batch metadata.', 'file-packs-for-forminator' ) );
+		}
+		foreach ( array( 'from', 'to' ) as $key ) {
+			$value = $batch[ $key ];
+			if ( ! is_string( $value ) || ( '' !== $value && ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $date ) || ! checkdate( (int) $date[2], (int) $date[3], (int) $date[1] ) ) ) ) {
+				throw new StorageException( esc_html__( 'Invalid export batch metadata.', 'file-packs-for-forminator' ) );
+			}
+		}
+		if ( '' !== $batch['from'] && '' !== $batch['to'] && $batch['from'] > $batch['to'] ) {
+			throw new StorageException( esc_html__( 'Invalid export batch metadata.', 'file-packs-for-forminator' ) );
+		}
+		return $batch;
+	}
+	/** The public batch identifier is not a task identifier or access credential. */
+	public static function part_name( array $batch ) {
+		$batch = self::checked_batch( $batch );
+		return sprintf( 'file-packs-%s-part-%04d.zip', $batch['batch_id'], $batch['part_number'] );
+	}
+	public function __construct( $plan, $allow_partial = false, $task_id = '', array $batch = array() ) {
 		Adapter::authorize();
+		if ( $batch ) {
+			$this->batch = self::checked_batch( $batch );
+			if ( ! $task_id || $task_id === $this->batch['batch_id'] ) { throw new StorageException( esc_html__( 'Invalid export batch metadata.', 'file-packs-for-forminator' ) ); }
+		}
 		$limit = (int) ini_get( 'max_execution_time' );
 		$this->deadline = microtime( true ) + ( $limit > 0 ? max( 1, min( 45, $limit - 5 ) ) : 45 );
 		$this->guard( $plan['metadata_bytes'] * 4 + 16777216 );
@@ -178,6 +214,16 @@ final class Package {
 		};
 		try {
 			$header = array( 'schema_version' => 1, 'plugin_version' => VERSION, 'generated_at' => gmdate( 'c' ), 'timezone' => wp_timezone_string(), 'form' => array( 'id' => $this->plan['form_id'], 'title' => $this->plan['form_title'] ), 'status' => $this->plan['warnings'] ? 'incomplete' : 'complete', 'submission_count' => count( $this->plan['entries'] ), 'attachment_count' => $this->plan['file_count'], 'attachment_bytes' => $this->plan['bytes'], 'warnings' => $this->plan['warnings'] );
+			$header['omission_warning_count'] = count( $this->plan['warnings'] );
+			if ( $this->batch ) {
+				$header['batch'] = array(
+					'id' => $this->batch['batch_id'],
+					'created_at' => $this->batch['created_at'],
+					'selection' => $this->batch['selection'],
+					'period' => array( 'from' => $this->batch['from'] ?: null, 'to' => $this->batch['to'] ?: null ),
+					'part_number' => $this->batch['part_number'],
+				);
+			}
 			$write( substr( $encode( $header ), 0, -1 ) . ',"submissions":[' );
 			$first = true;
 			foreach ( $this->plan['entries'] as $row ) {
@@ -228,6 +274,14 @@ final class Package {
 	private function index() {
 		// translators: %1$d: submission count; %2$d: attachment count.
 		$body = '<p>' . esc_html( sprintf( __( '%1$d submissions · %2$d attachments', 'file-packs-for-forminator' ), count( $this->plan['entries'] ), $this->plan['file_count'] ) ) . '</p>' . $this->warnings( $this->plan['warnings'] ) . '<p><a href="register.csv">' . esc_html__( 'Open CSV register', 'file-packs-for-forminator' ) . '</a> · <a href="data.json">' . esc_html__( 'Open JSON data', 'file-packs-for-forminator' ) . '</a></p><ul>';
+		if ( $this->batch ) {
+			// Keep the list already opened; prepend only the actual public batch metadata.
+			$metadata = '<p><strong>' . esc_html( sprintf(
+				/* translators: %d: 1-based export part number. */
+				__( 'Part %d of a saved export', 'file-packs-for-forminator' ), $this->batch['part_number']
+			) ) . '</strong></p><dl><dt>' . esc_html__( 'Batch ID', 'file-packs-for-forminator' ) . '</dt><dd>' . esc_html( $this->batch['batch_id'] ) . '</dd><dt>' . esc_html__( 'Batch created (UTC)', 'file-packs-for-forminator' ) . '</dt><dd>' . esc_html( $this->batch['created_at'] ) . '</dd><dt>' . esc_html__( 'Selection', 'file-packs-for-forminator' ) . '</dt><dd>' . esc_html( 'all' === $this->batch['selection'] ? __( 'All matching submissions', 'file-packs-for-forminator' ) : __( 'Selected submissions', 'file-packs-for-forminator' ) ) . '</dd><dt>' . esc_html__( 'From (site date)', 'file-packs-for-forminator' ) . '</dt><dd>' . esc_html( $this->batch['from'] ?: __( 'No lower date limit', 'file-packs-for-forminator' ) ) . '</dd><dt>' . esc_html__( 'Through (site date)', 'file-packs-for-forminator' ) . '</dt><dd>' . esc_html( $this->batch['to'] ?: __( 'No upper date limit', 'file-packs-for-forminator' ) ) . '</dd></dl><p>' . esc_html__( 'This index, counts and warnings describe this part only. CSV columns may differ between parts. Keep each extracted part separate; consult the final batch summary for the total.', 'file-packs-for-forminator' ) . '</p>';
+			$body = $metadata . $body;
+		}
 		foreach ( $this->plan['entries'] as $row ) {
    $summary = Planner::summary( $row );
    $body .= '<li><a href="' . esc_attr( $row['folder'] . '/request.html' ) . '">' . esc_html( '#' . $row['id'] . ' · ' . $row['date'] ) . '</a>' . ( $summary ? '<p>' . esc_html( $summary ) . '</p>' : '' ) . '<p>' . esc_html__( 'Attachments', 'file-packs-for-forminator' ) . ': ' . count( $row['files'] ) . '</p></li>';

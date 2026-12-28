@@ -2,17 +2,17 @@
 
 A WordPress plugin that exports selected saved Forminator submissions and local attachments into ZIP packages. Includes readable HTML cards, an HTML index, a CSV register, structured JSON and a warnings manifest. Original records and files remain unchanged.
 
-**Status: v0.4.2 candidate — WordPress.org review follow-up.** The technical slug is `file-packs-for-forminator`; the GitHub repository keeps its existing address. Complete native, Docker and actual VPS regression passes for 0.3.0 are recorded in [release readiness](docs/RELEASE_READINESS.md). The 0.4.2 candidate requires its own current-commit verification; historical passes do not certify it. WordPress.org publication and approval have not happened.
+**Status: 0.4.3 private development candidate; not published.** The directory release [File Packs for Forminator](https://wordpress.org/plugins/file-packs-for-forminator/) is 0.4.2. The technical slug is `file-packs-for-forminator`. Exact 0.4.3 package and native matrix verification is required before release; historical 0.3.x/0.4.2 checks do not certify new bytes.
 
 ## Use
 
-1. Install and activate Forminator, then install the development ZIP. When replacing a beta using the old `forminator-file-packs` folder, deactivate and delete that beta first. Exported source records/files are not plugin-owned data.
+1. Install and activate Forminator. Install the public directory release through Plugins → Add New, or install an explicitly approved release ZIP. Before updating, save ready archives you need; unfinished old tasks may require a new selection. A beta using the old `forminator-file-packs` folder must be deactivated and deleted separately. Exported source records/files are not plugin-owned data.
 2. Use **Open export** in the plugin list, or open **Tools → Export Forminator submissions** using an account allowed to view Forminator entries.
 3. Choose a form, filter dates, select submissions and inspect the preview.
-4. Download the ZIP. Missing or unsupported attachments require explicit acceptance of an incomplete package.
-5. Extract the ZIP and open `index.html`; each `Request-ID` folder contains its card and attachments. `register.csv` opens in spreadsheet applications; `data.json` preserves exported field values/structure and links to the files inside the ZIP. See [the JSON contract](docs/DATA_FORMAT.md).
+4. Download the ZIP, or start a saved task and download each ready part and its final batch summary. Missing or unsupported attachments require explicit acceptance of an incomplete package.
+5. Extract the ZIP and open `index.html`; each `Request-ID` folder contains its card and attachments. `register.csv` opens in spreadsheet applications; `data.json` preserves exported field values/structure and links to the files inside the ZIP. See [the JSON contract](docs/DATA_FORMAT.md). For multipart tasks, retain matching batch IDs and sequential filenames; keep each extracted ZIP in its own folder. Each part has separate CSV headers based on its fields; align columns before combining.
 
-PHP ZIP support and writable private temporary storage outside public web directories are required. Quick synchronous exports retain limits of 100 submissions, 500 attachments and 100 MiB. Larger selections and explicit all-period selection use saved tasks without a fixed total submission-count ceiling. Each independent part is bounded by 1000 submissions, 500 attachments, 100 MiB of attachment bytes and 1 MiB of field data. A single submission exceeding a large-part boundary must be exported through a smaller quick selection. These are safety limits, not a tested capacity guarantee for every hosting provider. No remote uploads are fetched. HTML, SVG and executable attachments are excluded with warnings.
+Candidate minimum WordPress 6.5 and PHP 8.1, pending exact current native matrix confirmation. PHP ZIP support and writable private temporary storage outside public web directories are required. Quick synchronous exports retain limits of 100 submissions, 500 attachments and 100 MiB. Larger selections and explicit all-period selection use saved tasks without a fixed total submission-count ceiling. Each independent part is bounded by 1000 submissions, 500 attachments, 100 MiB of attachment bytes and 1 MiB of field data. A single submission exceeding a large-part boundary must be exported through a smaller quick selection. These are safety limits, not a tested capacity guarantee for every hosting provider. No remote uploads are fetched. HTML, SVG and executable attachments are excluded with warnings.
 
 English UI/package text is included; Russian uses a separate standard WordPress language pack. See [translation installation and review notes](docs/WORDPRESS_REVIEW_2026-10.md). Dates remain visible on narrow screens. Six native repeater upload configurations are tested on Forminator 1.58.0: single, multiple and AJAX multiple uploads, each with and without Media Library storage. The combined 100-entry / 500-file / 100 MiB ceiling has passed a native lab export and a real browser download; host capacity still varies.
 
@@ -24,13 +24,13 @@ An isolated Docker/VPS staging workflow is available separately; see [staging se
 
 See [setup and tests](docs/DEVELOPMENT.md), [verification report](docs/TEST_REPORT_2026-10-08.md), [integration notes](docs/ADAPTER.md), [roadmap](ROADMAP.md), [v1 specification](docs/V1_SPEC.md) and [remaining acceptance work](docs/ACCEPTANCE.md).
 
-Build the installable ZIP with `python3 scripts/build.py`. The output is `dist/file-packs-for-forminator-0.4.2-dev.zip`; development tests and fixtures are excluded.
+Build the installable ZIP with `python3 scripts/build.py`. The output is `dist/file-packs-for-forminator-0.4.3-dev.zip`; development tests and fixtures are excluded.
 
 ## Boundaries
 
 Forminator only; saved active nonspam submissions; verified local attachments. No migration, source-file renaming, cloud integrations, CRM, SaaS, scheduled exports or license server. No telemetry. Future Pro work stays separate and depends on validated demand.
 
-The name is provisional. No directory approval, compatibility certification or working payment route is claimed.
+This independent Forminator add-on is published on WordPress.org at version 0.4.2. The 0.4.3 private candidate has not been submitted or published. No certification, guaranteed hosting capacity or paid feature is claimed.
 
 ## License
 
@@ -46,7 +46,13 @@ The 0.3.4 usability pass adds bounded descriptions and attachment counts to the 
 The 0.3.5 interface centers on selecting submissions and checking/downloading a ZIP. Help and custom dates are collapsed by default; successful readiness is hidden. A compact confirmation reports verified contents and explicitly asks consent for omissions. List attachment counts are saved references, not a claim of file availability. No new endpoint or source mutation is introduced.
 
 
-Large exports save progress in private local storage and run short WP-Cron steps. An open export page also advances them when cron/loopback is blocked. Closing the page does not guarantee immediate background progress on low-traffic sites. Results remain privately downloadable for 24 hours after completion; cancellation and expiry clean only exporter-owned files. Disk, execution time and memory remain real hosting constraints. See [large-export architecture and checks](docs/LARGE_EXPORTS.md).
+Large exports save progress in private local storage and run short WP-Cron steps. An open export page also advances them when cron/loopback is blocked. Closing the page does not guarantee immediate background progress on low-traffic sites. Results remain privately downloadable for 24 hours after completion; cancellation and expiry address only exporter-owned files. Expiry blocks access, with physical cleanup dependent on scheduled or subsequent cleanup passes. Downloaded copies remain on the recipient device. Disk, execution time and memory remain real hosting constraints. See [large-export architecture and checks](docs/LARGE_EXPORTS.md).
 
 
 The 0.4.0 implementation has a dedicated [verification record](docs/LARGE_EXPORT_VERIFICATION_2026-10-14.md). Release/deployment gates still require successful native, Docker and actual VPS runs for the current main commit.
+
+## 0.4.3 saved-task batch handoff
+
+New saved tasks use an independently generated public batch identifier, a stable UTC creation time, site-date period and 1-based sequential file names. This identifier groups downloads only; it is not the private task identifier, nonce or permission token. Each part's extracted index and JSON describe the actual part, not the complete task. A final summary available only when the task is ready describes actual aggregate totals and ordered parts; very large part lists may be explicitly bounded and the ready list remains paginated. Neither a single archive nor a final summary merges the CSV registers. Keep extracted parts in separate folders and align CSV headers before combining data.
+
+Saved tasks are site- and owner-scoped, including on multisite. Upgrade only when no needed unfinished task remains; download ready parts beforehand. Removal/expiry affects temporary files created by this plugin, not source Forminator entries/attachments or downloaded copies. On hosts where private directories are inaccessible or wiped, re-create a selection rather than sharing server storage details. Do not provide real submissions, attachments, credentials, access URLs/nonces or raw private logs when reporting problems. Supply versions, visible error and reproducible synthetic steps.
