@@ -42,8 +42,10 @@ jobs:
           mkdir -p "$root"
           wp --path="$root" core download --version=7.2
           wp --path="$root" config create --dbname=filepacks --dbuser=root --dbhost=127.0.0.1:3306
-          wp --path="$root" core multisite-install --url=http://example.test --title='Synthetic network' --admin_user=lab --admin_password="$(openssl rand -hex 20)" --admin_email=lab@example.test --skip-email --subdomains=false
+          wp --path="$root" core multisite-install --url=http://example.test --title='Synthetic network' --admin_user=lab --admin_password="$(openssl rand -hex 20)" --admin_email=lab@example.test --skip-email
           wp --path="$root" site create --slug=second --title='Synthetic second site' --email=lab@example.test
+          wp --path="$root" site list
+          test "$(wp --path="$root" --url=http://example.test/second eval 'echo get_current_blog_id();')" = 2
           wp --path="$root" --url=http://example.test plugin install forminator --version=1.59.1 --activate
           wp --path="$root" --url=http://example.test plugin install "$RUNNER_TEMP/public.zip" --activate
           wp --path="$root" --url=http://example.test/second plugin activate forminator file-packs-for-forminator
