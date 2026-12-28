@@ -29,9 +29,9 @@ final class Admin {
  }
  private static function query_id( $key ) {
   // GET is a navigation hint only; strict positive ID and Adapter ownership checks follow.
-  if ( ! isset( $_GET[$key] ) ) { return 0; }
-  if ( ! is_string( $_GET[$key] ) ) { throw new \RuntimeException( esc_html__( 'Invalid identifier.', 'file-packs-for-forminator' ) ); }
-  return self::id( sanitize_text_field( wp_unslash( $_GET[$key] ) ) );
+  if ( ! isset( $_GET[$key] ) ) { return 0; } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation hint; callers validate current site, capability, and corresponding form/entry. No export or mutation.
+  if ( ! is_string( $_GET[$key] ) ) { throw new \RuntimeException( esc_html__( 'Invalid identifier.', 'file-packs-for-forminator' ) ); } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reject malformed read-only navigation hint before any authorization or selection.
+  return self::id( sanitize_text_field( wp_unslash( $_GET[$key] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Strict positive navigation identifier only; corresponding resource and export authorization are separately enforced.
  }
  private static function export_url( $form, $entry = 0 ) {
   $args = array( 'page' => 'file-packs-for-forminator', 'fp_form' => (int) $form );
@@ -40,7 +40,7 @@ final class Admin {
  }
  public static function native_form_link() {
   if ( ! self::native_screen() || ! Adapter::available() ) { return; }
-  if ( ! isset( $_GET['form_type'] ) || ! is_string( $_GET['form_type'] ) || 'forminator_forms' !== sanitize_text_field( wp_unslash( $_GET['form_type'] ) ) ) { return; }
+  if ( ! isset( $_GET['form_type'] ) || ! is_string( $_GET['form_type'] ) || 'forminator_forms' !== sanitize_text_field( wp_unslash( $_GET['form_type'] ) ) ) { return; } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Native Forminator GET screen discriminator; this only displays a link after current capability and form checks, not a submission action.
   try { $form = self::query_id( 'form_id' ); if ( ! $form ) { return; } Adapter::authorize(); Adapter::form( $form ); }
   catch ( \Throwable $e ) { return; }
   echo '<div class="notice notice-info"><p><a class="filepafo-native-form" href="' . esc_url( self::export_url( $form ) ) . '">' . esc_html__( 'Export this form with attachments', 'file-packs-for-forminator' ) . '</a> — ' . esc_html__( 'Choose submissions and check files in File Packs. Current Forminator filters are not carried over.', 'file-packs-for-forminator' ) . '</p></div>';
@@ -60,7 +60,7 @@ final class Admin {
  }
  private static function context() {
   $context = array( 'form' => 0, 'entry' => 0, 'invalid' => false );
-  if ( ! isset( $_GET['fp_form'] ) && ! isset( $_GET['fp_entry'] ) ) { return $context; }
+  if ( ! isset( $_GET['fp_form'] ) && ! isset( $_GET['fp_entry'] ) ) { return $context; } // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Optional read-only navigation context; current role/site/form/entry checks below, no data or export mutation. All export operations use separate authenticated nonce-protected POSTs.
   try {
    if ( is_network_admin() ) { throw new \RuntimeException(); }
    $form = self::query_id( 'fp_form' ); $entry = self::query_id( 'fp_entry' );
