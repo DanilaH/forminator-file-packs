@@ -29,13 +29,18 @@ def compile_catalog(source, destination):
 
 
 if __name__ == '__main__':
-    from zipfile import ZipFile, ZIP_DEFLATED
+    import stat
+    from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
     root = Path(__file__).resolve().parents[1]
     output = root / 'dist/languages'
     output.mkdir(parents=True, exist_ok=True)
     for source in sorted((root / 'translations').glob('*.po')):
         destination = output / source.with_suffix('.mo').name
         compile_catalog(source, destination)
-        with ZipFile(output / (source.stem + '.zip'), 'w', compression=ZIP_DEFLATED) as archive:
-            archive.write(source, source.name)
-            archive.write(destination, destination.name)
+        with ZipFile(output / (source.stem + '.zip'), 'w', compression=ZIP_DEFLATED, compresslevel=9) as archive:
+            for member in (source, destination):
+                info = ZipInfo(member.name, (1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = (stat.S_IFREG | 0o644) << 16
+                info.compress_type = ZIP_DEFLATED
+                archive.writestr(info, member.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)

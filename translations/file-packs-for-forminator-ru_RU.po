@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: File Packs 0.4.0\nLanguage: ru_RU\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+msgstr "Project-Id-Version: File Packs 0.4.3\nLanguage: ru_RU\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
 msgid "%1$d submissions · %2$d attachments"
 msgstr "Заявки: %1$d · Вложения: %2$d"
@@ -710,3 +710,214 @@ msgstr "О фоновой обработке"
 
 msgid "View omission reasons"
 msgstr "Посмотреть причины пропусков"
+
+msgid "Invalid export batch metadata."
+msgstr "Некорректные сведения о партии экспорта."
+
+#, php-format
+msgid "Part %d of a saved export"
+msgstr "Часть %d сохранённого экспорта"
+
+msgid "Batch ID"
+msgstr "Идентификатор партии"
+
+msgid "Batch created (UTC)"
+msgstr "Партия создана (UTC)"
+
+msgid "Selection"
+msgstr "Выбор заявок"
+
+msgid "All matching submissions"
+msgstr "Все подходящие заявки"
+
+msgid "Selected submissions"
+msgstr "Выбранные заявки"
+
+msgid "From (site date)"
+msgstr "Начало периода (дата сайта)"
+
+msgid "No lower date limit"
+msgstr "Без ограничения начала периода"
+
+msgid "Through (site date)"
+msgstr "Конец периода (дата сайта)"
+
+msgid "No upper date limit"
+msgstr "Без ограничения конца периода"
+
+msgid "This index, counts and warnings describe this part only. CSV columns may differ between parts. Keep each extracted part separate; consult the final batch summary for the total."
+msgstr "Этот указатель, количество заявок и предупреждения относятся только к данной части. Столбцы CSV могут различаться между частями. Распаковывайте каждую часть в отдельную папку; общие итоги смотрите в итоговом файле партии."
+
+msgid "A finished export is still available. Download it or explicitly delete it before starting another saved export."
+msgstr "Готовый экспорт ещё доступен. Скачайте его или явно удалите перед созданием нового сохранённого экспорта."
+
+msgid "Confirm deletion of this exact finished export."
+msgstr "Подтвердите удаление именно этого готового экспорта."
+
+msgid "The manual selection is incomplete. Cancel this task and check the selection again."
+msgstr "Ручной выбор не завершён. Отмените задачу и проверьте выбор ещё раз."
+
+msgid "Export this form with attachments"
+msgstr "Экспортировать заявки этой формы с вложениями"
+
+msgid "Choose submissions and check files in File Packs. Current Forminator filters are not carried over."
+msgstr "Выберите заявки и проверьте файлы в File Packs. Текущие фильтры Forminator не переносятся."
+
+msgid "Check this submission’s files"
+msgstr "Проверить файлы этой заявки"
+
+msgid "No completed submissions match these filters. Clear or change the filters to see other submissions."
+msgstr "Нет завершённых заявок по этим фильтрам. Сбросьте или измените фильтры, чтобы увидеть другие заявки."
+
+msgid "Select at least one submission, then check its files."
+msgstr "Отметьте хотя бы одну заявку, затем проверьте её файлы."
+
+msgid "Check selected files"
+msgstr "Проверить выбранные файлы"
+
+msgid "Download package without listed files"
+msgstr "Скачать пакет без перечисленных файлов"
+
+msgid "The manual selection is not finished. Cancel this task and check your selection again; it will not be automatically repeated."
+msgstr "Ручной выбор не завершён. Отмените задачу и проверьте выбранные заявки снова; автоматического повторения не будет."
+
+msgid "The current form and your selection are kept, even when the form is outside the search results."
+msgstr "Текущая форма и ваш выбор сохранены, даже если форма не входит в результаты поиска."
+
+msgid "Switch forms and clear the current selection? Any already prepared saved export stays available."
+msgstr "Переключить форму и сбросить текущий выбор? Уже подготовленный сохранённый экспорт останется доступным."
+
+msgid "The linked form or submission is unavailable. Choose a form to continue; nothing was exported."
+msgstr "Форма или заявка по ссылке недоступна. Выберите форму, чтобы продолжить; ничего не экспортировано."
+
+msgid "The linked submission is selected. Check its contents before exporting."
+msgstr "Заявка по ссылке выбрана. Проверьте её содержимое перед экспортом."
+
+msgid "List filters only affect the submissions shown. The all-period option includes the entire applied period."
+msgstr "Фильтры списка влияют только на показанные заявки. Выбор за весь период включает все заявки за применённый период."
+
+msgid "Search by submission ID or the text shown in the list. For text or attachment filters, narrow the period if more than 500 candidates are found."
+msgstr "Ищите по номеру заявки или тексту, показанному в списке. Для поиска по тексту или фильтра вложений сузьте период, если найдено более 500 заявок."
+
+msgid "Available"
+msgstr "Доступно"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Saved file references"
+msgstr "Сохранённые ссылки на файлы"
+
+msgid "Check for saved export"
+msgstr "Проверить для сохранённого экспорта"
+
+msgid "Quick export: one ZIP for up to 100 manually selected submissions. Check its contents before downloading."
+msgstr "Быстрый экспорт: один ZIP для не более 100 вручную выбранных заявок. Проверьте содержимое перед скачиванием."
+
+msgid "Saved export: review the whole applied period or a large manual selection, then create ZIP parts. You can return later."
+msgstr "Сохранённый экспорт: проверьте все заявки за применённый период или большой ручной выбор, затем создайте ZIP-части. Можно вернуться позже."
+
+msgid "Review missing or unavailable files"
+msgstr "Проверьте отсутствующие или недоступные файлы"
+
+msgid "Files checked and ready to download"
+msgstr "Файлы проверены и готовы к скачиванию"
+
+msgid "Recover saved export"
+msgstr "Восстановить состояние сохранённого экспорта"
+
+msgid "The result of the last request is uncertain. Recover the saved export before starting another one. Do not repeat the request."
+msgstr "Результат последнего запроса неизвестен. Восстановите состояние сохранённого экспорта перед началом нового. Не повторяйте запрос."
+
+msgid "No saved export was found for this account and site. You can check the selection again explicitly."
+msgstr "Для этой учётной записи и сайта сохранённый экспорт не найден. Можно вручную снова проверить выбор."
+
+msgid "Saved export recovered. Check its state and continue explicitly."
+msgstr "Состояние сохранённого экспорта восстановлено. Проверьте его и продолжите вручную."
+
+msgid "Saved exports cannot be checked while private storage is unavailable."
+msgstr "Сохранённые экспорты нельзя проверить, пока закрытое хранилище недоступно."
+
+msgid "A saved export is still ready. Download it if needed, then explicitly delete its server archives before starting another saved export."
+msgstr "Сохранённый экспорт ещё готов. При необходимости скачайте его, затем явно удалите его архивы на сервере перед началом нового сохранённого экспорта."
+
+msgid "This older unfinished export cannot resume after the update. Cancel it, then check your selection again."
+msgstr "Этот незавершённый экспорт из старой версии нельзя продолжить после обновления. Отмените его, затем проверьте выбор снова."
+
+msgid "This earlier archive was not created with a batch manifest. Its ZIP files remain unchanged."
+msgstr "При создании этого архива в предыдущей версии итоговый файл партии не формировался. Его ZIP-файлы остаются без изменений."
+
+msgid "Manifest download requested. Keep it alongside the ZIP files."
+msgstr "Запрошено скачивание итогового файла партии. Храните его рядом с ZIP-файлами."
+
+msgid "Saved selection chunks"
+msgstr "Сохранённые части выбора"
+
+msgid "Find submission by ID or summary"
+msgstr "Найти заявку по номеру или тексту в списке"
+
+msgid "All submissions"
+msgstr "Все заявки"
+
+msgid "With file references"
+msgstr "Со ссылками на файлы"
+
+msgid "Without file references"
+msgstr "Без ссылок на файлы"
+
+msgid "Apply list filters"
+msgstr "Применить фильтры списка"
+
+msgid "Clear list filters"
+msgstr "Сбросить фильтры списка"
+
+msgid "List filters affect only the visible list. All-period export includes the entire applied period; existing manual selections are kept."
+msgstr "Фильтры действуют только на видимый список. Экспорт за весь период включает все заявки за применённый период; ручной выбор сохраняется."
+
+msgid "Search by submission ID or visible summary text; text and attachment filters are limited to 500 candidate submissions. Narrow the period when necessary."
+msgstr "Ищите по номеру заявки или тексту в видимом списке. Поиск по тексту и фильтр вложений проверяют не более 500 заявок. При необходимости сузьте период."
+
+msgid "Saved export"
+msgstr "Сохранённый экспорт"
+
+msgid "Review the checked submissions and omissions before starting. Saved exports may be split into independent ZIP files."
+msgstr "Проверьте выбранные заявки и пропуски перед запуском. Сохранённый экспорт может быть разделён на независимые ZIP-файлы."
+
+msgid "Download batch manifest"
+msgstr "Скачать итоговый файл партии"
+
+msgid "Download each ZIP separately. Keep the batch manifest alongside the ZIPs when available. Extract each ZIP into its own folder and open index.html; each part contains its own register and submission folders."
+msgstr "Скачайте каждый ZIP отдельно. Если доступен итоговый файл партии, храните его рядом с ZIP-файлами. Распакуйте каждый ZIP в отдельную папку и откройте index.html: в каждой части есть свой реестр и папки заявок."
+
+msgid "Changing the period clears selection after the new list loads. List filters keep your manual selection, including submissions on other pages. Dates use the site timezone."
+msgstr "При изменении периода выбор сбрасывается после загрузки нового списка. Фильтры списка сохраняют ручной выбор, в том числе заявки на других страницах. Даты указаны в часовом поясе сайта."
+
+msgid "Saved exports have no fixed submission-count limit and may be split into ZIP parts. Each submission in a large export may contain up to 100 MiB of attachments, 500 attachments and 1 MiB of field data. Smaller selections use the quick ZIP route. Available disk space and hosting resources still limit exports."
+msgstr "У сохранённых экспортов нет фиксированного ограничения числа заявок, и экспорт может делиться на ZIP-части. Для каждой заявки в таком экспорте действуют ограничения: до 100 МиБ вложений, 500 вложений и 1 МиБ данных полей. Для небольшого ручного выбора используется быстрый ZIP. Экспорт также ограничен свободным местом на диске и ресурсами хостинга."
+
+msgid "Invalid search."
+msgstr "Некорректный поисковый запрос."
+
+msgid "Search is too long."
+msgstr "Поисковый запрос слишком длинный."
+
+msgid "Invalid list filters."
+msgstr "Некорректные фильтры списка."
+
+msgid "Invalid selection count."
+msgstr "Некорректное число выбранных заявок."
+
+msgid "Enter a valid submission search and attachment filter."
+msgstr "Введите корректный запрос поиска заявки и выберите допустимый фильтр вложений."
+
+msgid "Enter a valid submission ID."
+msgstr "Введите корректный номер заявки."
+
+msgid "Could not read the selected submissions. Refresh the list and try again."
+msgstr "Не удалось прочитать выбранные заявки. Обновите список и попробуйте снова."
+
+msgid "Too many submissions to check safely. Narrow the date period or search by an exact submission ID (for example #123)."
+msgstr "Слишком много заявок для безопасной проверки. Сузьте период или выполните поиск по точному номеру заявки (например #123)."
+
+msgid "Too many attachment references in a submission to check safely."
+msgstr "В заявке слишком много ссылок на вложения для безопасной проверки."
