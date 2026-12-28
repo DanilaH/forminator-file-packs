@@ -80,6 +80,26 @@ const slug=base+'/wp-admin/tools.php?page=file-packs-for-forminator';
   const evidence=path.join(out,'patch043-parts-fixture.json');fs.writeFileSync(evidence,JSON.stringify({savedParts,manifestPath,batch:s.batch_id,expected:x.batch_ids,attachmentHash:x.batch_hash,day:x.day}));execFileSync('python3',[path.join(__dirname,'patch043-parts-verify.py'),evidence],{stdio:'inherit'});check(true,'Independent ZIP/CSV/JSON/manifest oracle');
   await select(f.large.form);await id('select-period').click();let blockedCreate=0;const staleIntent=async route=>{if(new URLSearchParams(route.request().postData()||'').get('action')==='filepafo_job_create')blockedCreate++;return route.continue()};await page.route('**/wp-admin/admin-ajax.php',staleIntent);await id('preview-button').click();await idle();check(blockedCreate===0&&await id('job-result').isVisible()&&await page.evaluate(()=>document.activeElement.id)==='filepafo-job-cancel','Ready predecessor blocks native new saved intent, focuses explicit deletion without replacing A');await page.unroute('**/wp-admin/admin-ajax.php',staleIntent);const fresh=(await latest());check(fresh.id===j.id&&fresh.expires===s.expires,'Original batch TTL and ID intact after new intent');
   await page.setViewportSize({width:390,height:844});await id('job-result').waitFor();check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Actual narrow ready batch layout fits viewport');await id('job').screenshot({path:path.join(out,'patch043-ready-mobile.png')});
+
+  // Real narrow keyboard traversal with the previous-ready notification still present.
+  check(await id('notification').isVisible(),'Previous-ready toast remains present during narrow keyboard reachability');
+  const countParts=await id('job-parts').locator('button').count();check(countParts===s.parts&&countParts>=5,'All saved part controls rendered on narrow screen');
+  const reachable=new Set();
+  const recordFocus=async()=>{
+   let focused=await page.evaluate(()=>{const a=document.activeElement,part=a.closest('#filepafo-job-parts li');return {key:a.id==='filepafo-job-cancel'?'delete':a.id==='filepafo-job-manifest'?'manifest':part&&a.tagName==='BUTTON'?'part-'+Array.from(part.parentNode.children).indexOf(part):'',top:a.getBoundingClientRect().top,bottom:a.getBoundingClientRect().bottom,toastTop:document.getElementById('filepafo-notification').getBoundingClientRect().top}});
+   if(!focused.key||reachable.has(focused.key))return;
+   // Native keyboard focus scrolls. If fixed chrome obscures the target, exercise real wheel scroll.
+   let delta=focused.top<50?focused.top-100:focused.bottom>Math.min(824,focused.toastTop-12)?focused.bottom-Math.min(774,focused.toastTop-35):0;
+   if(delta){await page.mouse.move(190,420);await page.mouse.wheel(0,delta);}
+   await page.waitForFunction(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||x>=innerWidth||y<0||y>=innerHeight)return false;const hit=document.elementFromPoint(x,y);return !!hit&&(hit===a||a.contains(hit));},{},{timeout:5000});
+   check(await page.evaluate(()=>document.activeElement.matches(':focus-visible')),'Real narrow keyboard focus and unobscured hit target: '+focused.key);reachable.add(focused.key);
+  };
+  // Existing stale-attempt action naturally focused Delete. Shift+Tab visits actual native controls.
+  check(await page.evaluate(()=>document.activeElement.id==='filepafo-job-cancel'),'Ready warning focuses native Delete on mobile');
+  await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');await recordFocus();
+  for(let i=0;i<30&&reachable.size<countParts+2;i++){await page.keyboard.press('Shift+Tab');await recordFocus();}
+  same([...reachable].sort(),['delete','manifest',...Array.from({length:countParts},(_,i)=>'part-'+i)].sort(),'All five parts, manifest and delete reachable by actual mobile keyboard despite toast');
+  await page.screenshot({path:path.join(out,'patch043-ready-mobile-keyboard.png')});
   await cancelActive();await reject('job_file',{job:j.id,page:'1'});check(errors.length===0,'No client-side JS exceptions');
   fs.writeFileSync(path.join(out,'patch043-native-results.json'),JSON.stringify({checks,count:checks.length},null,2));
  }finally{await browser.close()}
