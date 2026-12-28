@@ -88,7 +88,8 @@ final class Adapter {
  private static function list_failed() { throw new \RuntimeException( esc_html__( 'Could not read the selected submissions. Refresh the list and try again.', 'file-packs-for-forminator' ) ); }
  private static function filter_limit() { throw new \RuntimeException( esc_html__( 'Too many submissions to check safely. Narrow the date period or search by an exact submission ID (for example #123).', 'file-packs-for-forminator' ) ); }
  private static function check_list_budget( $deadline ) {
-  if ( microtime( true ) > $deadline ) { self::filter_limit(); }
+  $memory = wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) );
+  if ( microtime( true ) > $deadline || ( $memory > 0 && memory_get_usage( true ) >= $memory - 16777216 ) ) { self::filter_limit(); }
  }
  /** List counters describe persisted references, not a promise the later archive can copy every byte. */
  private static function entry_row( $form, $form_id, $id, $deadline ) {

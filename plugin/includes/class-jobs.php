@@ -404,14 +404,19 @@ final class Jobs {
    if ( 'ready' !== $state['status'] || $state['expires'] <= time() || $number < 0 || $number >= $state['parts'] ) { throw new \RuntimeException( esc_html__( 'The archive is not available for download.', 'file-packs-for-forminator' ) ); }
    $part = self::read( $path . '/part-' . $number . '.json' ); $file = $path . '/archive-' . $number . '.zip';
    if ( is_link( $file ) || ! is_file( $file ) || filesize( $file ) !== $part['size'] ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
+   $fallback = 'file-pack-part-' . ( $number + 1 ) . '.zip';
    if ( VERSION === $state['version'] ) {
+    $expected = Package::part_name( self::batch( $state, $number + 1 ) );
+    if ( ( $part['name'] ?? null ) !== $expected ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
+    $fallback = $expected;
     $digest = hash_file( 'sha256', $file );
     if ( ! isset( $part['sha256'] ) || ! is_string( $part['sha256'] ) || ! is_string( $digest ) || ! hash_equals( $part['sha256'], $digest ) ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
    }
    Adapter::authorize();
+   if ( headers_sent() ) { throw new \RuntimeException( esc_html__( 'Another plugin interrupted the download. Please try again.', 'file-packs-for-forminator' ) ); }
    while ( ob_get_level() ) { ob_end_clean(); }
    nocache_headers(); header( 'Content-Type: application/zip' ); header( 'X-Content-Type-Options: nosniff' );
-   header( 'Content-Disposition: attachment; filename="file-pack-part-' . ( $number + 1 ) . '.zip"; filename*=UTF-8\'\'' . rawurlencode( $part['name'] ) );
+   header( 'Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode( $part['name'] ) );
    header( 'Content-Length: ' . $part['size'] ); readfile( $file );
   } finally { fclose( $lock ); }
  }
@@ -431,21 +436,26 @@ final class Jobs {
    // Keep the optional detailed list bounded; very large jobs still have
    // their complete paginated authenticated part list and per-part data.json.
    if ( $state['parts'] <= self::MANIFEST_LIST_LIMIT ) {
-    $deadline = microtime( true ) + 8; $items = array();
+    $deadline = microtime( true ) + 8; $items = array(); $sum = array( 'submissions' => 0, 'files' => 0, 'bytes' => 0, 'warnings' => 0 );
     for ( $i = 0; $i < $state['parts']; ++$i ) {
      if ( microtime( true ) > $deadline ) { $items = array(); break; }
      $part = self::read( $path . '/part-' . $i . '.json' );
      $name = Package::part_name( self::batch( $state, $i + 1 ) );
-     if ( ( $part['name'] ?? null ) !== $name || ! isset( $part['size'], $part['sha256'], $part['entries'], $part['files'], $part['warnings'] ) ||
+     if ( ( $part['name'] ?? null ) !== $name || ! isset( $part['size'], $part['sha256'], $part['entries'], $part['files'], $part['bytes'], $part['warnings'] ) ||
       ! is_int( $part['size'] ) || $part['size'] < 1 || ! is_string( $part['sha256'] ) || ! preg_match( '/^[a-f0-9]{64}$/D', $part['sha256'] ) ||
-      ! is_array( $part['entries'] ) || ! is_int( $part['files'] ) || ! is_int( $part['warnings'] ) ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
+      ! is_array( $part['entries'] ) || ! is_int( $part['files'] ) || $part['files'] < 0 || ! is_int( $part['bytes'] ) || $part['bytes'] < 0 || ! is_int( $part['warnings'] ) || $part['warnings'] < 0 ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
+     $sum['submissions'] += count( $part['entries'] ); $sum['files'] += $part['files']; $sum['bytes'] += $part['bytes']; $sum['warnings'] += $part['warnings'];
      $items[] = array( 'number' => $i + 1, 'name' => $name, 'size' => $part['size'], 'sha256' => $part['sha256'], 'submissions' => count( $part['entries'] ), 'files' => $part['files'], 'warnings' => $part['warnings'] );
     }
-    if ( count( $items ) === $state['parts'] ) { $manifest['part_list_complete'] = true; $manifest['parts'] = $items; }
+    if ( count( $items ) === $state['parts'] ) {
+     if ( $sum !== $manifest['totals'] ) { throw new StorageException( esc_html__( 'The archive is unavailable. Check the selection again.', 'file-packs-for-forminator' ) ); }
+     $manifest['part_list_complete'] = true; $manifest['parts'] = $items;
+    }
    }
    $json = wp_json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR );
    if ( ! is_string( $json ) || strlen( $json ) > 4194304 ) { throw new StorageException( esc_html__( 'Export progress data is too large.', 'file-packs-for-forminator' ) ); }
    Adapter::authorize();
+   if ( headers_sent() ) { throw new \RuntimeException( esc_html__( 'Another plugin interrupted the download. Please try again.', 'file-packs-for-forminator' ) ); }
    while ( ob_get_level() ) { ob_end_clean(); }
    nocache_headers(); header( 'Content-Type: application/json; charset=UTF-8' ); header( 'X-Content-Type-Options: nosniff' );
    header( 'Content-Disposition: attachment; filename="file-packs-' . $batch['batch_id'] . '-manifest.json"' );
@@ -457,11 +467,15 @@ final class Jobs {
   $count = 0;
   foreach ( new \DirectoryIterator( $path ) as $file ) {
    if ( $file->isDot() || 'state.json' === $file->getFilename() ) { continue; }
-   if ( $file->isFile() || $file->isLink() ) { if ( ! unlink( $file->getPathname() ) ) { throw new StorageException( esc_html__( 'Could not clean private export files.', 'file-packs-for-forminator' ) ); } }
+   if ( ( ! $file->isFile() && ! $file->isLink() ) || ! unlink( $file->getPathname() ) ) { throw new StorageException( esc_html__( 'Could not clean private export files.', 'file-packs-for-forminator' ) ); }
    if ( ++$count >= 200 ) { self::save( $path, $state ); self::schedule( $state['id'] ); return; }
   }
-  unlink( $path . '/state.json' ); rmdir( $path );
-  if ( get_user_meta( $state['owner'], self::owner_key(), true ) === $state['id'] ) { delete_user_meta( $state['owner'], self::owner_key() ); }
+  if ( ! unlink( $path . '/state.json' ) || ! rmdir( $path ) ) {
+   // Keep the owner pointer and checkpoint if cleanup did not finish.
+   if ( is_dir( $path ) && ! is_link( $path ) && realpath( $path ) === $path ) { self::save( $path, $state ); }
+   throw new StorageException( esc_html__( 'Could not clean private export files.', 'file-packs-for-forminator' ) );
+  }
+  delete_user_meta( $state['owner'], self::owner_key( $state['blog'] ), $state['id'] );
   wp_clear_scheduled_hook( 'filepafo_export_step', array( $state['id'] ) );
  }
 }
